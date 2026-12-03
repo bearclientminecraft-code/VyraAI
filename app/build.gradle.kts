@@ -53,7 +53,7 @@ val downloadFaceLandmarkerModel by tasks.registering {
     doLast {
         val file = target.get().asFile
         file.parentFile.mkdirs()
-        val part = java.io.File(file.parentFile, file.name + ".part")
+        val part = File(file.parentFile, file.name + ".part")
         try {
             val connection = URI(url).toURL().openConnection()
             connection.connectTimeout = 30_000
