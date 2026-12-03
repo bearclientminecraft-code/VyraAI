@@ -56,7 +56,7 @@ class EyeTransferEngineTest {
         for (k in original.indices) {
             val x = plan.targetRoi.left + k % plan.targetRoi.width + 0.5
             val y = plan.targetRoi.top + k / plan.targetRoi.width + 0.5
-            if (plan.mask.alpha(x, y) == 0.0) { assertEquals(original[k], tPatch.pixels[k]); untouched++ }
+            if ((plan.mask as com.vyra.eyetransfer.domain.transfer.EyeBlendMask).alpha(x, y) == 0.0) { assertEquals(original[k], tPatch.pixels[k]); untouched++ }
         }
         assertTrue(untouched > 0)
     }

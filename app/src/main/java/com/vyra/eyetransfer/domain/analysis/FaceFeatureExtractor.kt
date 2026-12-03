@@ -11,7 +11,22 @@ object FaceFeatureExtractor {
     const val MIN_OPENNESS = 0.12f
     const val MIN_IRIS_DISTANCE_PX = 80f
 
-    fun extract(faces: List<List<PointF2>>, imageWidth: Int, imageHeight: Int): AnalysisResult {
+    /** Face-oval sides, forehead and chin of the 478-point mesh (used for head pose). */
+    const val RIGHT_CHEEK = 234
+    const val LEFT_CHEEK = 454
+    const val FOREHEAD = 10
+    const val CHIN = 152
+
+    /**
+     * [depths]: per face, the model's relative z of every landmark (same order as [faces], in units of
+     * the image width). When present, head pose is estimated; it never changes the 2D landmarks.
+     */
+    fun extract(
+        faces: List<List<PointF2>>,
+        imageWidth: Int,
+        imageHeight: Int,
+        depths: List<List<Float>>? = null
+    ): AnalysisResult {
         if (imageWidth <= 0 || imageHeight <= 0) return AnalysisResult.Failure(AnalysisFailure.IMAGE_UNREADABLE)
         if (faces.isEmpty()) return AnalysisResult.Failure(AnalysisFailure.NO_FACE)
         // Without the refined mesh there are no iris points; refuse instead of guessing.
@@ -21,6 +36,8 @@ object FaceFeatureExtractor {
         }
 
         val face = usable.maxByOrNull { area(bounds(it), imageWidth, imageHeight) }!!
+        val faceIndex = faces.indexOf(face)
+        val pose = depths?.getOrNull(faceIndex)?.let { z -> headPose(face, z, imageWidth, imageHeight) }
         val faceBounds = bounds(face)
 
         val leftEye = eye(EyeSide.LEFT, FaceLandmarkIndices.LEFT_EYE, face)
@@ -47,10 +64,37 @@ object FaceFeatureExtractor {
                 rightEye = rightEye,
                 leftEyebrow = brow(EyeSide.LEFT, FaceLandmarkIndices.LEFT_BROW, face),
                 rightEyebrow = brow(EyeSide.RIGHT, FaceLandmarkIndices.RIGHT_BROW, face),
-                warnings = warnings
+                warnings = warnings,
+                headPose = pose
             )
         )
     }
+
+    /**
+     * Head pose from 3D landmarks: yaw from the depth difference across the cheek-to-cheek line,
+     * pitch from the depth difference along forehead-to-chin, roll from the 2D cheek line.
+     */
+    fun headPose(face: List<PointF2>, z: List<Float>, imageWidth: Int, imageHeight: Int): HeadPose? {
+        if (z.size < LANDMARK_MIN || face.size < LANDMARK_MIN) return null
+        if (z.any { !it.isFinite() }) return null
+        val w = imageWidth.toDouble()
+        val h = imageHeight.toDouble()
+        val r = face[RIGHT_CHEEK]; val l = face[LEFT_CHEEK]
+        val dx = (l.x - r.x) * w
+        val dy = (l.y - r.y) * h
+        val dz = (z[LEFT_CHEEK] - z[RIGHT_CHEEK]) * w
+        val horiz = Math.hypot(dx, dy)
+        if (horiz < 1e-6) return null
+        val yaw = Math.toDegrees(Math.atan2(dz, horiz))
+        val roll = Math.toDegrees(Math.atan2(dy, dx))
+        val t = face[FOREHEAD]; val c = face[CHIN]
+        val vy = Math.hypot((c.x - t.x) * w, (c.y - t.y) * h)
+        val vz = (z[FOREHEAD] - z[CHIN]) * w
+        val pitch = if (vy > 1e-6) Math.toDegrees(Math.atan2(vz, vy)) else 0.0
+        return HeadPose(yaw, pitch, roll)
+    }
+
+    private const val LANDMARK_MIN = 455
 
     private fun eye(side: EyeSide, idx: FaceLandmarkIndices.Eye, f: List<PointF2>): EyeLandmarks {
         val upper = idx.upperLid.map { f[it] }

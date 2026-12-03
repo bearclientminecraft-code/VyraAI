@@ -39,11 +39,13 @@ import com.vyra.eyetransfer.ui.components.HomeIcon
 import com.vyra.eyetransfer.ui.components.SettingsIcon
 import com.vyra.eyetransfer.ui.components.TransferIcon
 import com.vyra.eyetransfer.ui.transfer.PhotoTransferScreen
+import com.vyra.eyetransfer.ui.transfer.EyeAnalysisScreen
+import com.vyra.eyetransfer.ui.components.AnalysisIcon
 import com.vyra.eyetransfer.ui.screens.HomeScreen
 import com.vyra.eyetransfer.ui.screens.SettingsScreen
 import com.vyra.eyetransfer.ui.theme.VyraColors
 
-enum class Tab { HOME, TRANSFER, SETTINGS }
+enum class Tab { HOME, TRANSFER, ANALYSIS, SETTINGS }
 
 /**
  * Three tabs with a bottom bar: Home, Photo Eye Transfer, Settings.
@@ -60,6 +62,7 @@ fun AppRoot(
     val settingsScroll = rememberScrollState()
     val configsScroll = rememberScrollState()
     val transferScroll = rememberScrollState()
+    val analysisScroll = rememberScrollState()
     var showConfigurations by rememberSaveable { mutableStateOf(false) }
     val app = LocalContext.current.applicationContext as Application
     val configurations: ConfigurationsViewModel = viewModel(
@@ -89,7 +92,8 @@ fun AppRoot(
                 } else {
                     HomeScreen(homeScroll, configurations, { showConfigurations = true }, { showMaskEditor = true })
                 }
-                Tab.TRANSFER -> PhotoTransferScreen(transferScroll)
+                Tab.TRANSFER -> PhotoTransferScreen(transferScroll, onOpenAnalysis = { tab = Tab.ANALYSIS })
+                Tab.ANALYSIS -> EyeAnalysisScreen(analysisScroll)
                 Tab.SETTINGS -> SettingsScreen(
                     selected = language,
                     onSelect = { chosen ->
@@ -120,6 +124,13 @@ fun AppRoot(
                 onClick = { tab = Tab.TRANSFER },
                 icon = { TransferIcon(if (tab == Tab.TRANSFER) VyraColors.AccentText else VyraColors.TextMuted) },
                 label = { Text(stringResource(R.string.nav_transfer)) },
+                colors = colors
+            )
+            NavigationBarItem(
+                selected = tab == Tab.ANALYSIS,
+                onClick = { tab = Tab.ANALYSIS },
+                icon = { AnalysisIcon(if (tab == Tab.ANALYSIS) VyraColors.AccentText else VyraColors.TextMuted) },
+                label = { Text(stringResource(R.string.nav_analysis)) },
                 colors = colors
             )
             NavigationBarItem(

@@ -149,6 +149,9 @@ class WarpField private constructor(
         return out
     }
 
+    /** Every grid node's image (bounds of everything the warp can read). */
+    fun allNodes(): List<Vec2> = xs.indices.map { Vec2(xs[it], ys[it]) }
+
     private fun node(i: Int, j: Int) = Vec2(xs[j * cols + i], ys[j * cols + i])
 
     companion object {

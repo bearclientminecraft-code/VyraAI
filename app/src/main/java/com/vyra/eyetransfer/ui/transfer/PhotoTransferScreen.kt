@@ -20,10 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,10 +41,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vyra.eyetransfer.R
 import com.vyra.eyetransfer.data.transfer.GalleryExporter
 import com.vyra.eyetransfer.domain.analysis.EyeSide
-import com.vyra.eyetransfer.domain.transfer.EyeRenderReport
-import com.vyra.eyetransfer.domain.transfer.TextureAction
+import com.vyra.eyetransfer.domain.eyeshape.EyeAdjustments
+import com.vyra.eyetransfer.domain.eyeshape.EyeShapeComposer
+import com.vyra.eyetransfer.domain.eyeshape.GazeMode
+import com.vyra.eyetransfer.domain.eyeshape.TransferMode
 import com.vyra.eyetransfer.domain.transfer.TransferParams
-import com.vyra.eyetransfer.domain.transfer.WarpModel
 import com.vyra.eyetransfer.ui.asString
 import com.vyra.eyetransfer.ui.components.AppHeader
 import com.vyra.eyetransfer.ui.components.ErrorRow
@@ -63,22 +59,24 @@ import com.vyra.eyetransfer.ui.screens.PhotoSlot
 import com.vyra.eyetransfer.ui.screens.PhotoViewModelFactory
 import com.vyra.eyetransfer.ui.screens.SourceViewModel
 import com.vyra.eyetransfer.ui.theme.VyraColors
-import java.util.Locale
 
-/**
- * Photo Eye Transfer: two independent imports (Reference, Target), processing options, run button,
- * result with before/after comparison, re-processing and saving to the gallery.
- * The photo slots are the same activity-scoped instances as on Home (same keys), so a photo chosen
- * in one place is the same photo in the other; each slot keeps its own storage directory.
- */
 @Composable
-fun PhotoTransferScreen(scrollState: ScrollState) {
+fun rememberTransferViewModels(): Triple<SourceViewModel, SourceViewModel, PhotoTransferViewModel> {
     val app = LocalContext.current.applicationContext as Application
-    val context = LocalContext.current
     val reference: SourceViewModel = viewModel(key = "reference_photo", factory = remember { PhotoViewModelFactory(app, PhotoSlot.REFERENCE) })
     val target: SourceViewModel = viewModel(key = "target_photo", factory = remember { PhotoViewModelFactory(app, PhotoSlot.TARGET) })
     val vm: PhotoTransferViewModel = viewModel(key = "photo_transfer", factory = remember { PhotoTransferViewModelFactory(app) })
+    return Triple(reference, target, vm)
+}
 
+/**
+ * Eye transfer: two independent imports, automatic analysis, mode / gaze / canthal tilt / manual
+ * adjustments, processing with live updates, result with before/after, reprocessing and saving.
+ */
+@Composable
+fun PhotoTransferScreen(scrollState: ScrollState, onOpenAnalysis: () -> Unit) {
+    val context = LocalContext.current
+    val (reference, target, vm) = rememberTransferViewModels()
     val refState by reference.state.collectAsStateWithLifecycle()
     val tgtState by target.state.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
@@ -91,16 +89,15 @@ fun PhotoTransferScreen(scrollState: ScrollState) {
     val save = {
         if (GalleryExporter.needsLegacyPermission &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
-        ) {
-            permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        } else {
-            vm.saveToGallery()
-        }
+        ) permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) else vm.saveToGallery()
     }
 
     val bothSelected = refState.image != null && tgtState.image != null
-    val inputsBusy = refState.isLoading || tgtState.isLoading
-    val canRun = bothSelected && !inputsBusy && !state.isProcessing
+    val busy = refState.isLoading || tgtState.isLoading || state.isSaving
+    val canRun = bothSelected && !busy && !state.isProcessing
+    val s = state.settings
+    val adj = s.adjustments
+    val editable = !state.isSaving
 
     Box(Modifier.fillMaxSize().background(VyraColors.Background).statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -108,36 +105,69 @@ fun PhotoTransferScreen(scrollState: ScrollState) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             AppHeader(R.string.transfer_tagline)
+            ImportSlot(PhotoSlot.REFERENCE, reference, R.string.transfer_reference_hint, locked = state.isProcessing || state.isSaving)
+            ImportSlot(PhotoSlot.TARGET, target, R.string.transfer_target_hint, locked = state.isProcessing || state.isSaving)
 
-            ImportSlot(PhotoSlot.REFERENCE, reference, R.string.transfer_reference_hint, locked = state.isProcessing)
-            ImportSlot(PhotoSlot.TARGET, target, R.string.transfer_target_hint, locked = state.isProcessing)
+            Panel(stringResource(R.string.transfer_card_analysis)) {
+                AnalysisSummary(R.string.an_reference, state.reference)
+                AnalysisSummary(R.string.an_target, state.target)
+                Spacer(Modifier.height(8.dp))
+                VyraButton(stringResource(R.string.transfer_btn_open_analysis), onOpenAnalysis, Modifier.fillMaxWidth())
+            }
 
-            Panel(stringResource(R.string.transfer_card_options)) {
+            Panel(stringResource(R.string.transfer_card_mode)) {
+                ChoiceRow(
+                    listOf(R.string.transfer_mode_shape, R.string.transfer_mode_appearance),
+                    if (s.mode == TransferMode.SHAPE) 0 else 1, editable
+                ) { vm.setMode(if (it == 0) TransferMode.SHAPE else TransferMode.SHAPE_AND_APPEARANCE) }
                 Text(
-                    stringResource(R.string.transfer_strength, (state.params.strength * 100).toInt()),
-                    color = VyraColors.TextPrimary, fontSize = 13.sp
+                    stringResource(if (s.mode == TransferMode.SHAPE) R.string.transfer_mode_shape_hint else R.string.transfer_mode_appearance_hint),
+                    color = VyraColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)
                 )
-                Slider(
-                    value = state.params.strength, onValueChange = vm::setStrength,
-                    valueRange = TransferParams.MIN_STRENGTH..1f, enabled = !state.isProcessing,
-                    colors = SliderDefaults.colors(thumbColor = VyraColors.Accent, activeTrackColor = VyraColors.Accent)
-                )
-                SwitchRow(R.string.transfer_match_color, state.params.matchColor, !state.isProcessing, vm::setMatchColor)
-                SwitchRow(R.string.transfer_match_texture, state.params.matchTexture, !state.isProcessing, vm::setMatchTexture)
+            }
+
+            Panel(stringResource(R.string.transfer_card_gaze)) {
+                ChoiceRow(
+                    listOf(R.string.gaze_center, R.string.gaze_preserve_target, R.string.gaze_preserve_reference),
+                    s.gaze.ordinal, editable
+                ) { vm.setGaze(GazeMode.entries[it]) }
+                Text(stringResource(R.string.transfer_gaze_hint), color = VyraColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            }
+
+            TiltPanel(state, editable, vm)
+
+            Panel(stringResource(R.string.transfer_card_adjust)) {
+                AdjustSlider(R.string.adj_shape_strength, Fmt.pct(adj.shapeStrength * 100.0), adj.shapeStrength, 0f..1f, editable) { v -> vm.setAdjustments { it.copy(shapeStrength = v) } }
+                AdjustSlider(R.string.adj_width, Fmt.signedPct(adj.widthPercent), adj.widthPercent, EyeAdjustments.WIDTH_RANGE, editable) { v -> vm.setAdjustments { it.copy(widthPercent = v) } }
+                AdjustSlider(R.string.adj_height, Fmt.signedPct(adj.heightPercent), adj.heightPercent, EyeAdjustments.HEIGHT_RANGE, editable) { v -> vm.setAdjustments { it.copy(heightPercent = v) } }
+                AdjustSlider(R.string.adj_spacing, Fmt.signedPct(adj.spacingPercent), adj.spacingPercent, EyeAdjustments.SPACING_RANGE, editable) { v -> vm.setAdjustments { it.copy(spacingPercent = v) } }
+                AdjustSlider(R.string.adj_upper_lid, Fmt.signed(adj.upperLidShape), adj.upperLidShape, EyeAdjustments.LID_RANGE, editable) { v -> vm.setAdjustments { it.copy(upperLidShape = v) } }
+                AdjustSlider(R.string.adj_lower_lid, Fmt.signed(adj.lowerLidShape), adj.lowerLidShape, EyeAdjustments.LID_RANGE, editable) { v -> vm.setAdjustments { it.copy(lowerLidShape = v) } }
+                AdjustSlider(R.string.adj_iris_x, Fmt.signed(adj.irisOffsetX), adj.irisOffsetX, EyeAdjustments.IRIS_OFFSET_RANGE, editable) { v -> vm.setAdjustments { it.copy(irisOffsetX = v) } }
+                AdjustSlider(R.string.adj_iris_y, Fmt.signed(adj.irisOffsetY), adj.irisOffsetY, EyeAdjustments.IRIS_OFFSET_RANGE, editable) { v -> vm.setAdjustments { it.copy(irisOffsetY = v) } }
+                AdjustSlider(R.string.adj_iris_size, Fmt.signedPct(adj.irisSizePercent), adj.irisSizePercent, EyeAdjustments.IRIS_SIZE_RANGE, editable) { v -> vm.setAdjustments { it.copy(irisSizePercent = v) } }
+                AdjustSlider(R.string.adj_symmetry, Fmt.pct(adj.symmetry * 100.0), adj.symmetry, 0f..1f, editable) { v -> vm.setAdjustments { it.copy(symmetry = v) } }
+                Spacer(Modifier.height(6.dp))
+                VyraButton(stringResource(R.string.adj_reset), vm::resetAdjustments, Modifier.fillMaxWidth(), enabled = editable && adj != EyeAdjustments())
+            }
+
+            if (s.mode == TransferMode.SHAPE_AND_APPEARANCE) {
+                Panel(stringResource(R.string.transfer_card_options)) {
+                    AdjustSlider(R.string.adj_blend, Fmt.pct(s.appearance.strength * 100.0), s.appearance.strength, TransferParams.MIN_STRENGTH..1f, editable) { v -> vm.setAppearance { it.copy(strength = v) } }
+                    SwitchRow(R.string.transfer_match_color, s.appearance.matchColor, editable) { v -> vm.setAppearance { it.copy(matchColor = v) } }
+                    SwitchRow(R.string.transfer_match_texture, s.appearance.matchTexture, editable) { v -> vm.setAppearance { it.copy(matchTexture = v) } }
+                }
             }
 
             Panel(stringResource(R.string.transfer_card_process)) {
                 VyraButton(
                     stringResource(if (state.result != null) R.string.transfer_btn_reprocess else R.string.transfer_btn_process),
-                    { vm.process(refState.image, tgtState.image) },
-                    Modifier.fillMaxWidth(), enabled = canRun, primary = true
+                    vm::process, Modifier.fillMaxWidth(), enabled = canRun, primary = true
                 )
-                if (!bothSelected) {
-                    Text(
-                        stringResource(R.string.transfer_need_both_hint), color = VyraColors.TextMuted, fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
-                }
+                Text(
+                    stringResource(if (!bothSelected) R.string.transfer_need_both_hint else R.string.transfer_live_hint),
+                    color = VyraColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)
+                )
                 if (state.isProcessing) {
                     Spacer(Modifier.height(8.dp))
                     VyraButton(stringResource(R.string.transfer_btn_cancel), vm::cancel, Modifier.fillMaxWidth())
@@ -145,10 +175,70 @@ fun PhotoTransferScreen(scrollState: ScrollState) {
                 state.error?.let { ErrorRow(it.asString(), vm::dismissError) }
             }
 
-            ResultPanel(state, onReprocess = { vm.process(refState.image, tgtState.image) }, canRun = canRun, onSave = save, onDismissSaved = vm::dismissSaved)
+            ResultPanel(state, onReprocess = vm::process, canRun = canRun, onSave = save, onDismissSaved = vm::dismissSaved)
         }
     }
 }
+
+@Composable
+private fun AnalysisSummary(title: Int, a: PhotoAnalysisUi?) {
+    val text = when {
+        a == null -> stringResource(R.string.an_not_loaded)
+        a.isLoading -> stringResource(R.string.an_analyzing)
+        a.error != null -> a.error.asString()
+        a.analysis != null -> stringResource(
+            R.string.an_summary,
+            Fmt.deg(a.analysis.right.canthalTiltDeg), Fmt.deg(a.analysis.left.canthalTiltDeg), Fmt.deg(a.analysis.canthalTiltDeg),
+            gazeText(a.analysis.gazeLabel)
+        )
+        else -> stringResource(R.string.an_not_loaded)
+    }
+    InfoRow(stringResource(title), text)
+}
+
+@Composable
+private fun TiltPanel(state: TransferUiState, editable: Boolean, vm: PhotoTransferViewModel) {
+    val adj = state.settings.adjustments
+    val ref = state.reference?.analysis
+    val tgt = state.target?.analysis
+    Panel(stringResource(R.string.transfer_card_tilt)) {
+        if (ref == null || tgt == null) {
+            Text(stringResource(R.string.tilt_waiting), color = VyraColors.TextMuted, fontSize = 12.sp)
+        } else {
+            val k = adj.shapeStrength.toDouble()
+            for (side in listOf(EyeSide.RIGHT, EyeSide.LEFT)) {
+                val composed = state.result?.takeIf { it.settings == state.settings }?.composed?.eye(side)
+                val r = ref.eye(side).canthalTiltDeg
+                val t = tgt.eye(side).canthalTiltDeg
+                val auto = composed?.automaticTiltDeg ?: (t + k * (r - t))
+                val fin = composed?.finalTiltDeg ?: (auto + adj.tiltOffsetDeg).coerceIn(EyeShapeComposer.MIN_TILT, EyeShapeComposer.MAX_TILT)
+                InfoRow(
+                    stringResource(if (side == EyeSide.LEFT) R.string.an_left else R.string.an_right),
+                    stringResource(R.string.tilt_row, Fmt.deg(r), Fmt.deg(t), Fmt.deg(auto), Fmt.deg(fin), Fmt.deg(fin - t))
+                )
+            }
+            Text(stringResource(R.string.tilt_legend), color = VyraColors.TextMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+        AdjustSlider(
+            R.string.adj_tilt,
+            if (adj.tiltOffsetDeg == 0f) stringResource(R.string.tilt_neutral) else Fmt.deg(adj.tiltOffsetDeg.toDouble()),
+            adj.tiltOffsetDeg, EyeAdjustments.TILT_RANGE, editable
+        ) { v -> vm.setAdjustments { it.copy(tiltOffsetDeg = (Math.round(v * 2) / 2f)) } }
+        VyraButton(stringResource(R.string.tilt_btn_neutral), { vm.setAdjustments { it.copy(tiltOffsetDeg = 0f) } }, Modifier.fillMaxWidth(), enabled = editable && adj.tiltOffsetDeg != 0f)
+        Text(stringResource(R.string.tilt_note), color = VyraColors.TextMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+fun gazeText(label: com.vyra.eyetransfer.domain.eyeanalysis.GazeLabel): String = stringResource(
+    when (label) {
+        com.vyra.eyetransfer.domain.eyeanalysis.GazeLabel.CENTER -> R.string.gaze_label_center
+        com.vyra.eyetransfer.domain.eyeanalysis.GazeLabel.SUBJECT_LEFT -> R.string.gaze_label_left
+        com.vyra.eyetransfer.domain.eyeanalysis.GazeLabel.SUBJECT_RIGHT -> R.string.gaze_label_right
+        com.vyra.eyetransfer.domain.eyeanalysis.GazeLabel.UP -> R.string.gaze_label_up
+        com.vyra.eyetransfer.domain.eyeanalysis.GazeLabel.DOWN -> R.string.gaze_label_down
+    }
+)
 
 @Composable
 private fun ImportSlot(slot: PhotoSlot, vm: SourceViewModel, hint: Int, locked: Boolean) {
@@ -190,37 +280,23 @@ private fun ImportSlot(slot: PhotoSlot, vm: SourceViewModel, hint: Int, locked: 
 }
 
 @Composable
-private fun SwitchRow(label: Int, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(label), color = VyraColors.TextPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Switch(
-            checked = checked, onCheckedChange = onChange, enabled = enabled,
-            colors = SwitchDefaults.colors(checkedTrackColor = VyraColors.Accent)
-        )
-    }
-}
-
-@Composable
 private fun ResultPanel(state: TransferUiState, onReprocess: () -> Unit, canRun: Boolean, onSave: () -> Unit, onDismissSaved: () -> Unit) {
     val result = state.result
-    var mode by rememberSaveable { mutableStateOf(true) } // true = compare, false = result only (zoomable)
+    var compare by rememberSaveable { mutableStateOf(true) }
     Panel(stringResource(R.string.transfer_card_result)) {
         if (result == null) {
             MediaFrame(loadingMessage = state.stage?.asString(), dimWhenLoading = false) {
                 if (state.stage == null) {
-                    Text(
-                        stringResource(R.string.transfer_result_empty), color = VyraColors.TextMuted,
-                        textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp)
-                    )
+                    Text(stringResource(R.string.transfer_result_empty), color = VyraColors.TextMuted, textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
                 }
             }
             return@Panel
         }
-        if (state.isProcessing) {
+        if (state.isProcessing || state.isSaving) {
             MediaFrame(loadingMessage = state.stage?.asString(), dimWhenLoading = true) {
                 ZoomableImage(result.after, stringResource(R.string.transfer_result_description), Modifier.fillMaxSize())
             }
-        } else if (mode) {
+        } else if (compare) {
             BeforeAfterCompare(result.before, result.after)
         } else {
             MediaFrame(loadingMessage = null, dimWhenLoading = false) {
@@ -229,14 +305,11 @@ private fun ResultPanel(state: TransferUiState, onReprocess: () -> Unit, canRun:
         }
         Spacer(Modifier.height(8.dp))
         VyraButton(
-            stringResource(if (mode) R.string.transfer_btn_show_result else R.string.transfer_btn_show_compare),
-            { mode = !mode }, Modifier.fillMaxWidth(), enabled = !state.isProcessing
+            stringResource(if (compare) R.string.transfer_btn_show_result else R.string.transfer_btn_show_compare),
+            { compare = !compare }, Modifier.fillMaxWidth(), enabled = !state.isProcessing
         )
-        if (state.resultIsOutdated) {
-            Text(
-                stringResource(R.string.transfer_result_outdated), color = VyraColors.AccentText, fontSize = 12.sp,
-                modifier = Modifier.padding(top = 6.dp)
-            )
+        if (state.resultIsOutdated && !state.isProcessing) {
+            Text(stringResource(R.string.transfer_result_updating), color = VyraColors.AccentText, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -253,46 +326,13 @@ private fun ResultPanel(state: TransferUiState, onReprocess: () -> Unit, canRun:
             }
         }
         Spacer(Modifier.height(8.dp))
-        InfoRow(stringResource(R.string.transfer_info_output), stringResource(R.string.info_dimensions_video_value, result.width, result.height))
+        InfoRow(stringResource(R.string.transfer_info_preview_size), stringResource(R.string.info_dimensions_video_value, result.width, result.height))
+        val measured = result.measuredAnalysis
         InfoRow(
-            stringResource(R.string.transfer_info_alignment),
-            stringResource(
-                R.string.transfer_info_alignment_value,
-                String.format(Locale.getDefault(), "%.1f", result.faceRotationDegrees),
-                String.format(Locale.getDefault(), "%.2f", result.faceScale)
-            )
+            stringResource(R.string.an_final_tilt),
+            if (measured != null) stringResource(R.string.an_final_tilt_value, Fmt.deg(measured.right.canthalTiltDeg), Fmt.deg(measured.left.canthalTiltDeg))
+            else stringResource(R.string.an_final_not_measured)
         )
-        for (eye in result.eyes.sortedBy { it.side }) EyeReportRow(eye)
-        Text(
-            stringResource(R.string.transfer_originals_note), color = VyraColors.TextMuted, fontSize = 12.sp,
-            modifier = Modifier.padding(top = 6.dp)
-        )
+        Text(stringResource(R.string.transfer_originals_note), color = VyraColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
     }
-}
-
-@Composable
-private fun EyeReportRow(r: EyeRenderReport) {
-    val model = stringResource(
-        when (r.model) {
-            WarpModel.THIN_PLATE_SPLINE -> R.string.transfer_model_tps
-            WarpModel.SMOOTHED_SPLINE -> R.string.transfer_model_smoothed
-            WarpModel.AFFINE -> R.string.transfer_model_affine
-        }
-    )
-    val texture = stringResource(
-        when (r.textureAction) {
-            TextureAction.NONE -> R.string.transfer_texture_none
-            TextureAction.SOFTENED -> R.string.transfer_texture_softened
-            TextureAction.GRAIN_ADDED -> R.string.transfer_texture_grain
-        }
-    )
-    InfoRow(
-        stringResource(if (r.side == EyeSide.LEFT) R.string.info_left_eye else R.string.info_right_eye),
-        stringResource(
-            R.string.transfer_info_eye_value, model,
-            String.format(Locale.getDefault(), "%.2f", r.scale),
-            String.format(Locale.getDefault(), "%.1f", r.rotationDegrees),
-            r.changedPixels, texture
-        )
-    )
 }

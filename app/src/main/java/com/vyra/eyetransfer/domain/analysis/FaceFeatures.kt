@@ -64,6 +64,14 @@ class EyebrowLandmarks(
     val outline: List<PointF2>
 )
 
+/**
+ * Head orientation estimated from the 3D face mesh (MediaPipe x, y and relative depth z).
+ * yaw > 0: the subject's left cheek is farther from the camera (head turned towards the subject's
+ * right); pitch > 0: the chin is closer than the forehead (head tilted up); roll: angle of the
+ * cheek-to-cheek line against the photo's horizontal, clockwise positive (image y points down).
+ */
+data class HeadPose(val yawDeg: Double, val pitchDeg: Double, val rollDeg: Double)
+
 enum class AnalysisWarning { MULTIPLE_FACES, SMALL_FACE, LEFT_EYE_CLOSED, RIGHT_EYE_CLOSED }
 
 /** Result of a successful detection. Coordinates are normalized, see [PointF2]. */
@@ -77,7 +85,9 @@ class FaceFeatures(
     val rightEye: EyeLandmarks,
     val leftEyebrow: EyebrowLandmarks,
     val rightEyebrow: EyebrowLandmarks,
-    val warnings: List<AnalysisWarning>
+    val warnings: List<AnalysisWarning>,
+    /** Null when the detector did not provide depth (older callers, synthetic test input). */
+    val headPose: HeadPose? = null
 )
 
 internal fun dist(a: PointF2, b: PointF2, width: Int, height: Int): Float =

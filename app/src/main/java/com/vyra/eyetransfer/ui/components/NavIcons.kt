@@ -68,3 +68,21 @@ fun TransferIcon(color: Color, modifier: Modifier = Modifier) {
         drawLine(color, Offset(18f * u, 18f * u), Offset(15f * u, 20.5f * u), strokeWidth = stroke.width, cap = StrokeCap.Round)
     }
 }
+
+/** Eye with a measuring line: Eye Analysis tab. */
+@Composable
+fun AnalysisIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(24.dp)) {
+        val u = size.minDimension / 24f
+        val stroke = Stroke(width = 1.8f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val eye = Path().apply {
+            moveTo(3f * u, 13f * u)
+            quadraticBezierTo(12f * u, 4f * u, 21f * u, 11f * u)
+            quadraticBezierTo(12f * u, 20f * u, 3f * u, 13f * u)
+            close()
+        }
+        drawPath(eye, color, style = stroke)
+        drawCircle(color, radius = 2.4f * u, center = Offset(12f * u, 12.2f * u), style = stroke)
+        drawLine(color, Offset(2f * u, 15f * u), Offset(22f * u, 9f * u), strokeWidth = 1.2f * u, cap = StrokeCap.Round)
+    }
+}

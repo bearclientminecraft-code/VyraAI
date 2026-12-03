@@ -63,8 +63,9 @@ class EyeAlignmentTest {
         val target = SyntheticEyes.eye(EyeSide.RIGHT, 400.0, 300.0, 80.0)
         val reference = SyntheticEyes.eye(EyeSide.RIGHT, 500.0, 400.0, 160.0)
         val plan = success(EyeTransferPlanner.plan(target, reference, 1000, 800, 1000, 800))
-        for (p in plan.mask.opening) assertTrue(plan.targetRoi.contains(p.x, p.y))
-        for (p in plan.mask.opening) { val q = plan.field.map(p.x, p.y); assertTrue(plan.referenceRoi.contains(q.x, q.y)) }
+        val opening = (plan.mask as EyeBlendMask).opening
+        for (p in opening) assertTrue(plan.targetRoi.contains(p.x, p.y))
+        for (p in opening) { val q = plan.field.map(p.x, p.y); assertTrue(plan.referenceRoi.contains(q.x, q.y)) }
         assertTrue(plan.targetRoi.width < 300 && plan.targetRoi.height < 300)
     }
 

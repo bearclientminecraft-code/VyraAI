@@ -71,7 +71,8 @@ class MediaPipeFaceAnalyzer(
             try {
                 val result = landmarker.detect(BitmapImageBuilder(bitmap).build())
                 val faces = result.faceLandmarks().map { face -> face.map { PointF2(it.x(), it.y()) } }
-                return FaceFeatureExtractor.extract(faces, image.width, image.height)
+                val depths = result.faceLandmarks().map { face -> face.map { it.z() } }
+                return FaceFeatureExtractor.extract(faces, image.width, image.height, depths)
             } finally {
                 landmarker.close()
             }

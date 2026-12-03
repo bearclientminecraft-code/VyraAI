@@ -18,19 +18,36 @@ import kotlin.math.sqrt
  * above the eye (upper lid / crease) than below and never reaches the brow. The edge is a smoothstep
  * ramp of [feather] px.
  */
+/** A blend mask over target pixels: signed distance to the eye opening and the blend weight 0..1. */
+interface BlendMask {
+    /** Negative inside the eye opening, positive outside (px). */
+    fun signedDistance(x: Double, y: Double): Double
+
+    /** Blend weight at (x, y) given its [sd]. 0 = pixel is not touched. */
+    fun alpha(x: Double, y: Double, sd: Double): Double
+}
+
 class EyeBlendMask(
     val opening: List<Vec2>,
     val frame: EyeFrame,
     val upperReach: Double,
     val lowerReach: Double,
-    val feather: Double
-) {
-    private val n = opening.size
-    private val xs = DoubleArray(n) { opening[it].x }
-    private val ys = DoubleArray(n) { opening[it].y }
+    val feather: Double,
+    /** Further openings covered by the mask (e.g. the original Target eye when the eye changes shape). */
+    val extraOpenings: List<List<Vec2>> = emptyList()
+) : BlendMask {
+    private val polygons = (listOf(opening) + extraOpenings).map { poly ->
+        Pair(DoubleArray(poly.size) { poly[it].x }, DoubleArray(poly.size) { poly[it].y })
+    }
 
-    /** Signed distance to the opening outline in px: negative inside, positive outside. */
-    fun signedDistance(x: Double, y: Double): Double {
+    /** Signed distance to the union of the openings in px: negative inside, positive outside. */
+    override fun signedDistance(x: Double, y: Double): Double =
+        polygons.minOf { (xs, ys) -> polygonSignedDistance(xs, ys, x, y) }
+
+    fun alpha(x: Double, y: Double): Double = alpha(x, y, signedDistance(x, y))
+
+    private fun polygonSignedDistance(xs: DoubleArray, ys: DoubleArray, x: Double, y: Double): Double {
+        val n = xs.size
         var best = Double.POSITIVE_INFINITY
         var inside = false
         var j = n - 1
@@ -57,7 +74,7 @@ class EyeBlendMask(
     }
 
     /** Mask value 0..1 for a pixel centre whose signed distance is [sd]. */
-    fun alpha(x: Double, y: Double, sd: Double = signedDistance(x, y)): Double {
+    override fun alpha(x: Double, y: Double, sd: Double): Double {
         val reach = reachAt(x, y)
         val v = ((reach + feather * 0.5 - sd) / feather).coerceIn(0.0, 1.0)
         return v * v * (3.0 - 2.0 * v)
@@ -74,15 +91,21 @@ class EyeBlendMask(
         const val BROW_GAP_FRACTION = 0.70
         const val MIN_UPPER_REACH = 0.08
 
-        fun forEye(eye: EyeGeometryPx): EyeBlendMask? {
-            val frame = eye.frame ?: return null
-            val w = eye.width
+        /** Smooth closed outline of an eye opening (spline through the lid landmarks, sharp corners). */
+        fun smoothOpening(eye: EyeGeometryPx): List<Vec2> {
             val outer = eye.outerCorner
             val inner = eye.innerCorner
             val shape = eye.outline.map {
                 ShapePoint(Pt(it.x.toFloat(), it.y.toFloat()), sharp = it == outer || it == inner)
             }
-            val poly = Geometry.sampleClosed(shape).map { Vec2(it.x.toDouble(), it.y.toDouble()) }
+            return Geometry.sampleClosed(shape).map { Vec2(it.x.toDouble(), it.y.toDouble()) }
+        }
+
+        fun forEye(eye: EyeGeometryPx, alsoCover: EyeGeometryPx? = null): EyeBlendMask? {
+            val frame = eye.frame ?: return null
+            val w = eye.width
+            val poly = smoothOpening(eye)
+            val extra = alsoCover?.let { listOf(smoothOpening(it)) } ?: emptyList()
             var upper = UPPER_REACH * w
             if (eye.browPoints.isNotEmpty()) {
                 val lidTop = eye.upperLid.minOf { frame.toLocal(it).y }
@@ -91,7 +114,7 @@ class EyeBlendMask(
                 if (gap > 0.0) upper = min(upper, BROW_GAP_FRACTION * gap)
             }
             upper = max(upper, MIN_UPPER_REACH * w)
-            return EyeBlendMask(poly, frame, upper, LOWER_REACH * w, max(2.0, FEATHER * w))
+            return EyeBlendMask(poly, frame, upper, LOWER_REACH * w, max(2.0, FEATHER * w), extra)
         }
     }
 }
@@ -101,7 +124,7 @@ class EyeWarpPlan(
     val side: EyeSide,
     val target: EyeGeometryPx,
     val reference: EyeGeometryPx,
-    val mask: EyeBlendMask,
+    val mask: BlendMask,
     /** Region of the Target bitmap that may change. */
     val targetRoi: PixelRect,
     /** Region of the Reference bitmap the warp reads from. */
@@ -157,7 +180,9 @@ object EyeTransferPlanner {
         targetWidth: Int,
         targetHeight: Int,
         referenceWidth: Int,
-        referenceHeight: Int
+        referenceHeight: Int,
+        /** When the Target eye gets a new shape: its original geometry, which the mask must also cover. */
+        originalTarget: EyeGeometryPx? = null
     ): PlanResult {
         require(target.side == reference.side) { "Eyes of different sides" }
         if (!target.isFinite || !reference.isFinite) return PlanResult.Failure(TransferFailure.INCONSISTENT_LANDMARKS)
@@ -165,9 +190,9 @@ object EyeTransferPlanner {
         reference.frame ?: return PlanResult.Failure(TransferFailure.REFERENCE_FACE_TOO_SMALL)
         val sim = FaceAlignment.eyeCorners(target, reference)
             ?: return PlanResult.Failure(TransferFailure.INCONSISTENT_LANDMARKS)
-        val mask = EyeBlendMask.forEye(target) ?: return PlanResult.Failure(TransferFailure.TARGET_FACE_TOO_SMALL)
+        val mask = EyeBlendMask.forEye(target, originalTarget) ?: return PlanResult.Failure(TransferFailure.TARGET_FACE_TOO_SMALL)
 
-        val roi = PixelRect.enclosing(mask.opening, mask.maxExtent + 2.0, targetWidth, targetHeight)
+        val roi = PixelRect.enclosing(mask.opening + mask.extraOpenings.flatten(), mask.maxExtent + 2.0, targetWidth, targetHeight)
         if (roi.isEmpty) return PlanResult.Failure(TransferFailure.TARGET_FACE_TOO_SMALL)
 
         val tAnchors = anchors(tFrame)
