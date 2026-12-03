@@ -1,0 +1,277 @@
+<resources>
+    <string name="app_name">VYRA</string>
+    <string name="app_tagline">СТУДИЯ ПЕРЕНОСА ГЛАЗ</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Home: sections -->
+    <string name="section_source">ИСХОДНИК</string>
+    <string name="section_source_hint">Исходный материал: откуда берутся глаза.</string>
+    <string name="section_target">ЦЕЛЬ</string>
+    <string name="section_target_hint">Целевой материал: куда будут перенесены глаза.</string>
+
+    <!-- Cards -->
+    <string name="card_reference_photo">РЕФЕРЕНС-ФОТО</string>
+    <string name="card_target_photo">ЦЕЛЕВОЕ ФОТО</string>
+    <string name="card_target_video">ЦЕЛЕВОЕ ВИДЕО</string>
+
+    <string name="empty_reference_photo">Референс-фото не выбрано</string>
+    <string name="empty_target_photo">Целевое фото не выбрано</string>
+    <string name="empty_target_video">Целевое видео не выбрано</string>
+    <string name="video_no_thumbnail">Видео выбрано. Кадр для предпросмотра недоступен.</string>
+
+    <string name="btn_select_reference_photo">Выбрать референс-фото</string>
+    <string name="btn_replace_reference_photo">Заменить референс-фото</string>
+    <string name="btn_remove_reference_photo">Удалить референс-фото</string>
+    <string name="btn_select_target_photo">Выбрать целевое фото</string>
+    <string name="btn_replace_target_photo">Заменить целевое фото</string>
+    <string name="btn_remove_target_photo">Удалить целевое фото</string>
+    <string name="btn_select_target_video">Выбрать целевое видео</string>
+    <string name="btn_replace_target_video">Заменить целевое видео</string>
+    <string name="btn_remove_target_video">Удалить целевое видео</string>
+    <string name="btn_dismiss">Закрыть</string>
+
+    <string name="desc_reference_preview">Предпросмотр референс-фото, %1$d на %2$d пикселей</string>
+    <string name="desc_target_preview">Предпросмотр целевого фото, %1$d на %2$d пикселей</string>
+    <string name="desc_video_preview">Кадр целевого видео, %1$d на %2$d пикселей</string>
+    <string name="zoom_hint">Щипок — масштаб · двойной тап — сброс</string>
+    <string name="zoom_in">Увеличить</string>
+    <string name="zoom_out">Уменьшить</string>
+    <string name="zoom_reset">Сбросить масштаб</string>
+
+    <!-- Information rows -->
+    <string name="info_file_name">Имя файла</string>
+    <string name="info_format">Формат</string>
+    <string name="info_dimensions">Разрешение</string>
+    <string name="info_orientation">Ориентация</string>
+    <string name="info_file_size">Размер файла</string>
+    <string name="info_preview">Предпросмотр</string>
+    <string name="info_duration">Длительность</string>
+    <string name="info_dimensions_value">%1$d × %2$d px · %3$s</string>
+    <string name="info_dimensions_video_value">%1$d × %2$d px</string>
+    <string name="info_orientation_value">EXIF %1$d; в файле %2$d × %3$d px</string>
+    <string name="info_preview_downscaled">%1$d × %2$d px (уменьшено; оригинал не изменён)</string>
+    <string name="info_preview_full">Полное разрешение</string>
+    <string name="low_resolution_note">Низкое разрешение: мелкие детали глаз могут быть ограничены.</string>
+
+    <string name="unit_byte">Б</string>
+    <string name="unit_kilobyte">КБ</string>
+    <string name="unit_megabyte">МБ</string>
+    <string name="unit_megapixel">Мп</string>
+
+    <!-- Status -->
+    <string name="status_loading">Загрузка…</string>
+    <string name="status_importing_photo">Импорт фото…</string>
+    <string name="status_removing_photo">Удаление фото…</string>
+    <string name="status_rendering_preview">Подготовка предпросмотра…</string>
+    <string name="status_importing_video">Импорт видео…</string>
+    <string name="status_removing_video">Удаление видео…</string>
+    <string name="status_reading_frame">Чтение кадра видео…</string>
+
+    <!-- Errors -->
+    <string name="err_busy">Предыдущая операция ещё выполняется. Подождите немного.</string>
+    <string name="err_file_empty">Выбранный файл пуст.</string>
+    <string name="err_unsupported_format">Этот формат файла не поддерживается. Выберите изображение JPEG, PNG или WebP.</string>
+    <string name="err_image_corrupted">Файл изображения повреждён и не читается.</string>
+    <string name="err_image_truncated">Файл изображения неполный. Скачайте или экспортируйте его заново и повторите попытку.</string>
+    <string name="err_image_dimensions">Размер изображения не поддерживается: оно слишком маленькое или слишком большое.</string>
+    <string name="err_image_unreadable">Не удалось открыть выбранное изображение. Повторите попытку или выберите другой файл.</string>
+    <string name="err_video_no_track">В этом файле нет видеодорожки. Выберите видео.</string>
+    <string name="err_video_unreadable">Не удалось прочитать видео. Файл может быть повреждён или иметь неподдерживаемый формат.</string>
+    <string name="err_memory">Недостаточно памяти для обработки файла. Закройте другие приложения и повторите попытку.</string>
+    <string name="err_permission">Нет разрешения на чтение файла. Выберите его снова.</string>
+    <string name="err_not_found">Файл не найден. Возможно, его переместили или удалили.</string>
+    <string name="err_io">Не удалось прочитать или сохранить файл. Проверьте свободное место и повторите попытку.</string>
+    <string name="err_generic">Не удалось импортировать файл.</string>
+    <string name="err_preview_failed">Фото импортировано, но предпросмотр показать не удалось.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">НАСТРОЙКИ</string>
+    <string name="settings_language">ЯЗЫК</string>
+    <string name="settings_language_hint">Язык интерфейса. Выбор сохраняется после перезапуска приложения.</string>
+
+    <!-- Configurations -->
+    <string name="configs_title">КОНФИГУРАЦИИ</string>
+    <string name="card_configuration">КОНФИГУРАЦИЯ</string>
+    <string name="config_none">Конфигурация не выбрана</string>
+    <string name="config_default_prefix">Конфигурация</string>
+    <string name="btn_manage_configs">Конфигурации</string>
+    <string name="btn_back">Назад</string>
+    <string name="btn_new_config">Новая конфигурация</string>
+    <string name="btn_update_config">Сохранить текущие параметры</string>
+    <string name="btn_rename_config">Переименовать</string>
+    <string name="btn_delete_config">Удалить</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="config_active_title">АКТИВНАЯ КОНФИГУРАЦИЯ</string>
+    <string name="config_saved_title">СОХРАНЁННЫЕ КОНФИГУРАЦИИ</string>
+    <string name="config_empty">Сохранённых конфигураций пока нет. Создайте одну, чтобы сохранить текущие параметры.</string>
+    <string name="config_no_active">Ничего не выбрано. Создайте конфигурацию или выберите её из списка ниже.</string>
+    <string name="config_saved_at">Сохранено: %1$s</string>
+    <string name="config_state_saved">Текущие параметры совпадают с сохранёнными</string>
+    <string name="config_state_modified">Есть несохранённые изменения</string>
+    <string name="config_modules">Подготовленные модули: Eye Transfer, Philtrum, Jaw, Cheeks. Настраиваемых параметров у них пока нет, поэтому ничего не сохраняется.</string>
+    <string name="config_note">Конфигурация хранит только параметры редактирования. Фото и видео в неё никогда не сохраняются.</string>
+    <string name="config_active_badge">Активна</string>
+    <string name="dlg_rename_title">Переименовать конфигурацию</string>
+    <string name="dlg_name_label">Название</string>
+    <string name="dlg_delete_title">Удалить конфигурацию?</string>
+    <string name="dlg_delete_text">«%1$s» будет удалена. Ваши фото и видео не затрагиваются.</string>
+    <string name="err_name_empty">Введите название.</string>
+    <string name="err_name_too_long">Название слишком длинное (не более %1$d символов).</string>
+    <string name="err_name_taken">Конфигурация с таким названием уже существует.</string>
+    <string name="err_config_not_found">Эта конфигурация больше не существует.</string>
+    <string name="err_config_storage">Не удалось прочитать или сохранить конфигурацию. Проверьте свободное место и повторите попытку.</string>
+    <string name="err_config_generic">Не удалось выполнить действие с конфигурацией.</string>
+
+    <!-- Eye detection -->
+    <string name="btn_detect_eyes">Найти глаза</string>
+    <string name="btn_hide_overlay">Скрыть точки</string>
+    <string name="btn_show_overlay">Показать точки</string>
+    <string name="status_detecting">Поиск лица и глаз…</string>
+    <string name="info_faces">Найдено лиц</string>
+    <string name="info_left_eye">Левый глаз</string>
+    <string name="info_right_eye">Правый глаз</string>
+    <string name="info_eyebrows">Брови</string>
+    <string name="info_found">найдены</string>
+    <string name="info_eye_value">радужка Ø %1$d px · раскрытие %2$d%%</string>
+    <string name="analysis_pupil_note">Модель определяет только радужку. Центр зрачка принят равным центру радужки; размер зрачка не измеряется.</string>
+    <string name="legend_eyelids">Веки</string>
+    <string name="legend_corners">Уголки глаз</string>
+    <string name="legend_iris">Радужка и центр зрачка</string>
+    <string name="legend_brows">Брови</string>
+    <string name="warn_multiple_faces">Найдено лиц: %1$d; используется самое крупное.</string>
+    <string name="warn_small_face">Лицо маленькое в кадре; мелкие детали глаз могут быть ограничены.</string>
+    <string name="warn_left_eye_closed">Левый глаз выглядит закрытым; радужка может определиться неточно.</string>
+    <string name="warn_right_eye_closed">Правый глаз выглядит закрытым; радужка может определиться неточно.</string>
+    <string name="err_analysis_model">Модель распознавания лиц отсутствует. Пересоберите приложение, чтобы модель скачалась.</string>
+    <string name="err_analysis_image">Не удалось подготовить фото для распознавания.</string>
+    <string name="err_analysis_no_face">Лицо не найдено. Используйте фото, где лицо хорошо видно и обращено примерно прямо.</string>
+    <string name="err_analysis_eyes_out">Глаза обрезаны краем фото. Используйте фото, где оба глаза видны полностью.</string>
+    <string name="err_analysis_orientation">Не удалось надёжно определить ориентацию фото.</string>
+    <string name="err_analysis_failed">Распознавание не удалось. Повторите попытку или выберите другое фото.</string>
+
+    <!-- Eye masks -->
+    <string name="btn_prepare_masks">Подготовить маски глаз</string>
+    <string name="masks_title">Маски глаз</string>
+    <string name="masks_need_detection">Сначала выберите Reference Photo и запустите распознавание глаз. Маски строятся по найденным точкам.</string>
+    <string name="btn_retry_masks">Повторить</string>
+    <string name="status_preparing_masks">Подготовка масок…</string>
+    <string name="status_rendering_masks">Построение предпросмотра масок…</string>
+    <string name="status_saving_masks">Сохранение масок…</string>
+    <string name="msg_masks_restored">Загружены сохранённые маски этого фото.</string>
+    <string name="msg_masks_other_photo">Сохранённые маски относятся к другому фото и не использованы. При сохранении они будут заменены.</string>
+    <string name="msg_masks_newer">Сохранённые маски созданы более новой версией приложения и не использованы. При сохранении они будут заменены.</string>
+    <string name="msg_masks_damaged">Сохранённые маски повреждены и не использованы. При сохранении они будут заменены.</string>
+    <string name="msg_masks_saved">Маски и координаты сохранены.</string>
+    <string name="msg_mask_empty">У этой маски нет видимых пикселей. Сдвиньте или увеличьте её.</string>
+    <string name="err_masks_failed">Не удалось подготовить маски. Повторите или заново запустите распознавание глаз.</string>
+    <string name="err_masks_save_failed">Не удалось сохранить маски. Проверьте свободное место и повторите.</string>
+    <string name="err_masks_wrong_photo">Опорное фото изменилось после подготовки масок. Маски не сохранены; запустите «Найти глаза» заново.</string>
+    <string name="err_masks_eye">Контур глаза из распознавания непригоден (схлопнут или пересекает сам себя). Попробуйте другое фото.</string>
+    <string name="err_masks_brow">Контур брови из распознавания непригоден. Попробуйте другое фото или менее закрытую бровь.</string>
+    <string name="err_masks_nose">Область между глазами не удалось вывести из распознавания. Попробуйте более фронтальное фото.</string>
+    <string name="masks_unsaved_leave">Есть несохранённые изменения. Нажмите «Назад» ещё раз, чтобы выйти без сохранения.</string>
+    <string name="masks_saved_state">Все изменения сохранены.</string>
+    <string name="masks_canvas_description">Опорное фото с редактируемыми контурами глаз, бровей и переносицы</string>
+    <string name="masks_legend">Голубой: контур глаза · Зелёный: радужка · Красный: зрачок · Оранжевый: брови · Фиолетовый: переносица · Розовые точки: уголки глаз и концы бровей (жёсткие углы). В предпросмотре: синий = окружение, жёлтый = веки, голубой = раскрытие глаза.</string>
+    <string name="tool_move">Перемещение</string>
+    <string name="tool_scale">Масштаб</string>
+    <string name="tool_reshape">Форма</string>
+    <string name="hint_move">Тяните одним пальцем, чтобы сдвинуть выбранную маску. Два пальца: масштаб и сдвиг вида.</string>
+    <string name="hint_scale">Тяните вправо/влево — ширина, вниз/вверх — высота. Два пальца: масштаб и сдвиг вида.</string>
+    <string name="hint_reshape">Тяните точку, чтобы изменить контур; перетаскивание по пустому месту сдвигает вид. Два пальца: масштаб.</string>
+    <string name="target_outline">Контур</string>
+    <string name="target_iris">Радужка</string>
+    <string name="target_pupil">Зрачок</string>
+    <string name="pupil_measured">Круг зрачка: измерен по фото.</string>
+    <string name="pupil_assumed">Круг зрачка: предположение (0,40 от радужки, не измерен). Поправьте вручную.</string>
+    <string name="pupil_manual">Круг зрачка: поправлен вручную.</string>
+    <string name="param_lid_band">Полоса век: %1$.2f × ширина глаза</string>
+    <string name="param_surround">Охват окружения: %1$.2f × ширина глаза</string>
+    <string name="param_softness">Мягкость края: %1$.1f px</string>
+    <string name="reshape_soft">Плавное смещение: вкл</string>
+    <string name="reshape_hard">Плавное смещение: выкл</string>
+    <string name="btn_add_point">Добавить точку</string>
+    <string name="btn_remove_point">Удалить точку</string>
+    <string name="btn_undo">Отменить</string>
+    <string name="btn_redo">Повторить</string>
+    <string name="btn_mask_preview">Показать маски</string>
+    <string name="btn_hide_mask_preview">Скрыть маски</string>
+    <string name="btn_reset_region">Сбросить область</string>
+    <string name="btn_rebuild_masks">Пересобрать по распознаванию</string>
+    <string name="btn_save_masks">Сохранить маски</string>
+    <string name="region_left_eye">Левый глаз</string>
+    <string name="region_right_eye">Правый глаз</string>
+    <string name="region_left_brow">Левая бровь</string>
+    <string name="region_right_brow">Правая бровь</string>
+    <string name="region_nose_bridge">Переносица</string>
+    <string name="warn_mask_pupil">Круг зрачка хотя бы одного глаза — предполагаемая доля радужки, а не измерение. Проверьте его в предпросмотре масок.</string>
+    <string name="warn_mask_eye_closed">При распознавании глаз был почти закрыт: раскрытие глаза и радужка могут быть неточными.</string>
+    <string name="warn_mask_clipped">Маска выходила за пределы фото и обрезана по его краю.</string>
+
+    <!-- Photo Eye Transfer -->
+    <string name="nav_transfer">Перенос</string>
+    <string name="transfer_tagline">Photo Eye Transfer: глаза с Reference на фото Target.</string>
+    <string name="transfer_reference_hint">Определяет внешний вид глаз. Выберите фото с открытыми глазами, лицом к камере.</string>
+    <string name="transfer_target_hint">Основа результата. Всё, кроме области глаз, остаётся без изменений.</string>
+    <string name="transfer_card_options">ПАРАМЕТРЫ ОБРАБОТКИ</string>
+    <string name="transfer_strength">Сила переноса: %1$d%%</string>
+    <string name="transfer_match_color">Согласовать цвет и освещение</string>
+    <string name="transfer_match_texture">Согласовать резкость и зерно</string>
+    <string name="transfer_card_process">ОБРАБОТКА</string>
+    <string name="transfer_btn_process">Перенести глаза</string>
+    <string name="transfer_btn_reprocess">Обработать заново</string>
+    <string name="transfer_btn_cancel">Отмена</string>
+    <string name="transfer_need_both_hint">Выберите Reference Photo и Target Photo, чтобы начать.</string>
+    <string name="transfer_card_result">РЕЗУЛЬТАТ</string>
+    <string name="transfer_result_empty">Здесь появится обработанное фото.</string>
+    <string name="transfer_result_description">Обработанное фото</string>
+    <string name="transfer_result_outdated">Параметры изменились после обработки. Обработайте заново, чтобы применить их.</string>
+    <string name="transfer_btn_show_result">Только результат (масштаб)</string>
+    <string name="transfer_btn_show_compare">Сравнить до / после</string>
+    <string name="transfer_btn_save">Сохранить в галерею</string>
+    <string name="transfer_btn_saving">Сохранение…</string>
+    <string name="transfer_saved">Сохранено в галерею (Pictures/%1$s).</string>
+    <string name="transfer_label_before">ДО</string>
+    <string name="transfer_label_after">ПОСЛЕ</string>
+    <string name="transfer_compare_description">Сравнение до и после, разделитель на %1$d процентах</string>
+    <string name="transfer_info_output">Размер результата</string>
+    <string name="transfer_info_alignment">Выравнивание лица</string>
+    <string name="transfer_info_alignment_value">наклон %1$s°, масштаб %2$s</string>
+    <string name="transfer_info_eye_value">%1$s · масштаб %2$s · поворот %3$s° · %4$d пикс. · %5$s</string>
+    <string name="transfer_model_tps">сплайн-деформация</string>
+    <string name="transfer_model_smoothed">сглаженный сплайн</string>
+    <string name="transfer_model_affine">аффинная деформация</string>
+    <string name="transfer_texture_none">текстура без изменений</string>
+    <string name="transfer_texture_softened">смягчено</string>
+    <string name="transfer_texture_grain">добавлено зерно</string>
+    <string name="transfer_originals_note">Оригиналы Reference и Target не изменяются; результат хранится отдельно.</string>
+    <string name="transfer_stage_checking">Проверка фотографий…</string>
+    <string name="transfer_stage_detect_reference">Поиск лица на Reference Photo…</string>
+    <string name="transfer_stage_detect_target">Поиск лица на Target Photo…</string>
+    <string name="transfer_stage_aligning">Выравнивание глаз…</string>
+    <string name="transfer_stage_rendering">Деформация и смешивание глаз…</string>
+    <string name="transfer_stage_saving">Сохранение результата…</string>
+    <string name="transfer_err_need_both">Сначала выберите обе фотографии.</string>
+    <string name="transfer_err_detect_reference">Reference Photo: %1$s</string>
+    <string name="transfer_err_detect_target">Target Photo: %1$s</string>
+    <string name="transfer_err_unreadable_reference">Не удалось прочитать Reference Photo. Выберите его заново.</string>
+    <string name="transfer_err_unreadable_target">Не удалось прочитать Target Photo. Выберите его заново.</string>
+    <string name="transfer_err_same_photo">Reference и Target — одно и то же фото. Выберите две разные фотографии.</string>
+    <string name="transfer_err_reference_closed">На Reference Photo глаза закрыты или почти закрыты. Выберите фото с открытыми глазами.</string>
+    <string name="transfer_err_target_closed">На Target Photo глаза закрыты или почти закрыты. Для переноса нужны открытые глаза.</string>
+    <string name="transfer_err_reference_small">Лицо на Reference Photo слишком маленькое. Используйте более крупное фото.</string>
+    <string name="transfer_err_target_small">Лицо на Target Photo слишком маленькое. Используйте более крупное фото.</string>
+    <string name="transfer_err_reference_turned">Голова на Reference Photo слишком сильно повёрнута в сторону.</string>
+    <string name="transfer_err_target_turned">Голова на Target Photo слишком сильно повёрнута в сторону.</string>
+    <string name="transfer_err_inconsistent">Найденные точки глаз противоречат друг другу, результат был бы неверным. Попробуйте другие фото.</string>
+    <string name="transfer_err_cut_off">Часть глаза на Reference Photo выходит за край фото.</string>
+    <string name="transfer_err_warp">Не удалось выровнять глаза без искажений. Попробуйте фото с более похожим ракурсом.</string>
+    <string name="transfer_err_save">Не удалось сохранить результат. Проверьте свободное место и попробуйте снова.</string>
+    <string name="transfer_err_gallery">Не удалось сохранить в галерею. Результат по-прежнему доступен в приложении.</string>
+    <string name="transfer_err_gallery_permission">На этой версии Android для сохранения в галерею нужно разрешение на доступ к памяти.</string>
+    <string name="transfer_err_unexpected">Обработка неожиданно завершилась ошибкой. Попробуйте снова.</string>
+</resources>

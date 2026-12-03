@@ -1,0 +1,280 @@
+<resources>
+    <string name="app_name">VYRA</string>
+    <string name="app_tagline">EYE TRANSFER STUDIO</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home: sections -->
+    <string name="section_source">SOURCE</string>
+    <string name="section_source_hint">Reference material: where the eyes come from.</string>
+    <string name="section_target">TARGET</string>
+    <string name="section_target_hint">Target material: where the eyes will be applied.</string>
+
+    <!-- Cards -->
+    <string name="card_reference_photo">REFERENCE PHOTO</string>
+    <string name="card_target_photo">TARGET PHOTO</string>
+    <string name="card_target_video">TARGET VIDEO</string>
+
+    <string name="empty_reference_photo">No Reference Photo selected</string>
+    <string name="empty_target_photo">No Target Photo selected</string>
+    <string name="empty_target_video">No Target Video selected</string>
+    <string name="video_no_thumbnail">Video selected. A preview frame is not available.</string>
+
+    <string name="btn_select_reference_photo">Select Reference Photo</string>
+    <string name="btn_replace_reference_photo">Replace Reference Photo</string>
+    <string name="btn_remove_reference_photo">Remove Reference Photo</string>
+    <string name="btn_select_target_photo">Select Target Photo</string>
+    <string name="btn_replace_target_photo">Replace Target Photo</string>
+    <string name="btn_remove_target_photo">Remove Target Photo</string>
+    <string name="btn_select_target_video">Select Target Video</string>
+    <string name="btn_replace_target_video">Replace Target Video</string>
+    <string name="btn_remove_target_video">Remove Target Video</string>
+    <string name="btn_dismiss">Dismiss</string>
+
+    <string name="desc_reference_preview">Reference Photo preview, %1$d by %2$d pixels</string>
+    <string name="desc_target_preview">Target Photo preview, %1$d by %2$d pixels</string>
+    <string name="desc_video_preview">Target Video preview frame, %1$d by %2$d pixels</string>
+    <string name="zoom_hint">Pinch to zoom · double-tap to reset</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="zoom_reset">Reset zoom</string>
+
+    <!-- Information rows -->
+    <string name="info_file_name">File name</string>
+    <string name="info_format">Format</string>
+    <string name="info_dimensions">Dimensions</string>
+    <string name="info_orientation">Orientation</string>
+    <string name="info_file_size">File size</string>
+    <string name="info_preview">Preview</string>
+    <string name="info_duration">Duration</string>
+    <string name="info_dimensions_value">%1$d × %2$d px · %3$s</string>
+    <string name="info_dimensions_video_value">%1$d × %2$d px</string>
+    <string name="info_orientation_value">EXIF %1$d; stored as %2$d × %3$d px</string>
+    <string name="info_preview_downscaled">%1$d × %2$d px (downscaled; original untouched)</string>
+    <string name="info_preview_full">Full resolution</string>
+    <string name="low_resolution_note">Low resolution: fine eye detail may be limited.</string>
+
+    <string name="unit_byte">B</string>
+    <string name="unit_kilobyte">KB</string>
+    <string name="unit_megabyte">MB</string>
+    <string name="unit_megapixel">MP</string>
+
+    <!-- Status -->
+    <string name="status_loading">Loading…</string>
+    <string name="status_importing_photo">Importing photo…</string>
+    <string name="status_removing_photo">Removing photo…</string>
+    <string name="status_rendering_preview">Rendering preview…</string>
+    <string name="status_importing_video">Importing video…</string>
+    <string name="status_removing_video">Removing video…</string>
+    <string name="status_reading_frame">Reading video frame…</string>
+
+    <!-- Errors -->
+    <string name="err_busy">Another operation is still running. Please wait a moment.</string>
+    <string name="err_file_empty">The selected file is empty.</string>
+    <string name="err_unsupported_format">This file format is not supported. Choose a JPEG, PNG or WebP image.</string>
+    <string name="err_image_corrupted">The image file is damaged and cannot be read.</string>
+    <string name="err_image_truncated">The image file is incomplete. Re-download or re-export it and try again.</string>
+    <string name="err_image_dimensions">The image size is not supported. It must be neither too small nor too large.</string>
+    <string name="err_image_unreadable">The selected image could not be opened. Try again or choose another file.</string>
+    <string name="err_video_no_track">This file has no video track. Choose a video.</string>
+    <string name="err_video_unreadable">The video could not be read. It may be damaged or use an unsupported format.</string>
+    <string name="err_memory">Not enough memory to process this file. Close other apps and try again.</string>
+    <string name="err_permission">Permission to read this file was denied. Pick it again.</string>
+    <string name="err_not_found">The file could not be found. It may have been moved or deleted.</string>
+    <string name="err_io">The file could not be read or saved. Check the free storage space and try again.</string>
+    <string name="err_generic">Something went wrong while importing the file.</string>
+    <string name="err_preview_failed">The photo was imported, but its preview could not be shown.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">SETTINGS</string>
+    <string name="settings_language">LANGUAGE</string>
+    <string name="settings_language_hint">Interface language. Your choice is remembered after the app restarts.</string>
+    <!-- Language names are shown in their own language and are not translated. -->
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_english" translatable="false">English</string>
+
+    <!-- Configurations -->
+    <string name="configs_title">CONFIGURATIONS</string>
+    <string name="card_configuration">CONFIGURATION</string>
+    <string name="config_none">No configuration selected</string>
+    <string name="config_default_prefix">Configuration</string>
+    <string name="btn_manage_configs">Configurations</string>
+    <string name="btn_back">Back</string>
+    <string name="btn_new_config">New configuration</string>
+    <string name="btn_update_config">Save current parameters</string>
+    <string name="btn_rename_config">Rename</string>
+    <string name="btn_delete_config">Delete</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="config_active_title">ACTIVE CONFIGURATION</string>
+    <string name="config_saved_title">SAVED CONFIGURATIONS</string>
+    <string name="config_empty">No saved configurations yet. Create one to save the current parameters.</string>
+    <string name="config_no_active">Nothing is selected. Create a configuration or pick one from the list below.</string>
+    <string name="config_saved_at">Saved: %1$s</string>
+    <string name="config_state_saved">Current parameters match the saved ones</string>
+    <string name="config_state_modified">Unsaved changes</string>
+    <string name="config_modules">Prepared modules: Eye Transfer, Philtrum, Jaw, Cheeks. They have no adjustable parameters yet, so nothing is stored for them.</string>
+    <string name="config_note">A configuration stores editing parameters only. Photos and videos are never saved in it.</string>
+    <string name="config_active_badge">Active</string>
+    <string name="dlg_rename_title">Rename configuration</string>
+    <string name="dlg_name_label">Name</string>
+    <string name="dlg_delete_title">Delete configuration?</string>
+    <string name="dlg_delete_text">“%1$s” will be deleted. Your photos and videos are not affected.</string>
+    <string name="err_name_empty">Enter a name.</string>
+    <string name="err_name_too_long">The name is too long (up to %1$d characters).</string>
+    <string name="err_name_taken">A configuration with this name already exists.</string>
+    <string name="err_config_not_found">This configuration no longer exists.</string>
+    <string name="err_config_storage">The configuration could not be read or saved. Check the free storage space and try again.</string>
+    <string name="err_config_generic">Something went wrong with the configuration.</string>
+
+    <!-- Eye detection -->
+    <string name="btn_detect_eyes">Detect Eyes</string>
+    <string name="btn_hide_overlay">Hide points</string>
+    <string name="btn_show_overlay">Show points</string>
+    <string name="status_detecting">Detecting face and eyes…</string>
+    <string name="info_faces">Faces found</string>
+    <string name="info_left_eye">Left eye</string>
+    <string name="info_right_eye">Right eye</string>
+    <string name="info_eyebrows">Eyebrows</string>
+    <string name="info_found">found</string>
+    <string name="info_eye_value">iris Ø %1$d px · opening %2$d%%</string>
+    <string name="analysis_pupil_note">The model reports the iris only. The pupil center is taken as the iris center; the pupil size is not measured.</string>
+    <string name="legend_eyelids">Eyelids</string>
+    <string name="legend_corners">Eye corners</string>
+    <string name="legend_iris">Iris and pupil center</string>
+    <string name="legend_brows">Eyebrows</string>
+    <string name="warn_multiple_faces">%1$d faces found; the largest one is used.</string>
+    <string name="warn_small_face">The face is small in the frame; fine eye detail may be limited.</string>
+    <string name="warn_left_eye_closed">The left eye looks closed; its iris may be unreliable.</string>
+    <string name="warn_right_eye_closed">The right eye looks closed; its iris may be unreliable.</string>
+    <string name="err_analysis_model">The face detection model is missing. Rebuild the app so the model can be downloaded.</string>
+    <string name="err_analysis_image">The photo could not be prepared for detection.</string>
+    <string name="err_analysis_no_face">No face was found. Use a photo where the face is clearly visible and roughly frontal.</string>
+    <string name="err_analysis_eyes_out">The eyes are cut off by the edge of the photo. Use a photo where both eyes are fully visible.</string>
+    <string name="err_analysis_orientation">The photo orientation could not be determined reliably.</string>
+    <string name="err_analysis_failed">Face detection failed. Try again or choose another photo.</string>
+
+    <!-- Eye masks -->
+    <string name="btn_prepare_masks">Prepare eye masks</string>
+    <string name="masks_title">Eye masks</string>
+    <string name="masks_need_detection">Select a Reference Photo and run Detect eyes first. Masks are built from the detected landmarks.</string>
+    <string name="btn_retry_masks">Try again</string>
+    <string name="status_preparing_masks">Preparing masks…</string>
+    <string name="status_rendering_masks">Rendering mask preview…</string>
+    <string name="status_saving_masks">Saving masks…</string>
+    <string name="msg_masks_restored">Saved masks for this photo were loaded.</string>
+    <string name="msg_masks_other_photo">Saved masks belong to another photo and were not used. Saving replaces them.</string>
+    <string name="msg_masks_newer">Saved masks were written by a newer app version and were not used. Saving replaces them.</string>
+    <string name="msg_masks_damaged">Saved masks are damaged and were not used. Saving replaces them.</string>
+    <string name="msg_masks_saved">Masks and coordinates saved.</string>
+    <string name="msg_mask_empty">This mask has no visible pixels. Move or enlarge it.</string>
+    <string name="err_masks_failed">Masks could not be prepared. Try again or run Detect eyes again.</string>
+    <string name="err_masks_save_failed">Masks could not be saved. Check free storage and try again.</string>
+    <string name="err_masks_wrong_photo">The Reference Photo has changed since these masks were prepared. Masks were not saved; run Detect Eyes again.</string>
+    <string name="err_masks_eye">An eye outline from the detection is unusable (collapsed or crossing itself). Try another photo.</string>
+    <string name="err_masks_brow">An eyebrow outline from the detection is unusable. Try another photo or a less covered brow.</string>
+    <string name="err_masks_nose">The area between the eyes could not be derived from the detection. Try a more frontal photo.</string>
+    <string name="masks_unsaved_leave">Unsaved changes. Press Back again to leave without saving.</string>
+    <string name="masks_saved_state">All changes are saved.</string>
+    <string name="masks_canvas_description">Reference photo with editable eye, eyebrow and nose bridge outlines</string>
+    <string name="masks_legend">Cyan: eye outline · Green: iris · Red: pupil · Orange: eyebrows · Violet: nose bridge · Pink points: eye corners and brow ends (fixed corners). In the mask preview: blue = surround, yellow = eyelids, cyan = eye opening.</string>
+    <string name="tool_move">Move</string>
+    <string name="tool_scale">Scale</string>
+    <string name="tool_reshape">Reshape</string>
+    <string name="hint_move">Drag with one finger to move the selected mask. Two fingers zoom and pan the view.</string>
+    <string name="hint_scale">Drag right/left to change width, down/up to change height. Two fingers zoom and pan the view.</string>
+    <string name="hint_reshape">Drag a point to change the outline; dragging on empty space pans the view. Two fingers zoom.</string>
+    <string name="target_outline">Outline</string>
+    <string name="target_iris">Iris</string>
+    <string name="target_pupil">Pupil</string>
+    <string name="pupil_measured">Pupil circle: measured from the photo.</string>
+    <string name="pupil_assumed">Pupil circle: assumed (0.40 of the iris, not measured). Adjust it by hand.</string>
+    <string name="pupil_manual">Pupil circle: adjusted by hand.</string>
+    <string name="param_lid_band">Eyelid band: %1$.2f × eye width</string>
+    <string name="param_surround">Surround reach: %1$.2f × eye width</string>
+    <string name="param_softness">Edge softness: %1$.1f px</string>
+    <string name="reshape_soft">Soft drag: on</string>
+    <string name="reshape_hard">Soft drag: off</string>
+    <string name="btn_add_point">Add point</string>
+    <string name="btn_remove_point">Delete point</string>
+    <string name="btn_undo">Undo</string>
+    <string name="btn_redo">Redo</string>
+    <string name="btn_mask_preview">Show masks</string>
+    <string name="btn_hide_mask_preview">Hide masks</string>
+    <string name="btn_reset_region">Reset region</string>
+    <string name="btn_rebuild_masks">Rebuild from detection</string>
+    <string name="btn_save_masks">Save masks</string>
+    <string name="region_left_eye">Left eye</string>
+    <string name="region_right_eye">Right eye</string>
+    <string name="region_left_brow">Left brow</string>
+    <string name="region_right_brow">Right brow</string>
+    <string name="region_nose_bridge">Nose bridge</string>
+    <string name="warn_mask_pupil">The pupil circle of at least one eye is an assumed ratio of the iris, not measured. Check it in the mask preview.</string>
+    <string name="warn_mask_eye_closed">An eye was nearly closed during detection: the opening and iris may be inaccurate.</string>
+    <string name="warn_mask_clipped">A mask reached outside the photo and was cut at its edge.</string>
+
+    <!-- Photo Eye Transfer -->
+    <string name="nav_transfer">Transfer</string>
+    <string name="transfer_tagline">Photo Eye Transfer: the Reference eyes on the Target photo.</string>
+    <string name="transfer_reference_hint">Defines how the eyes look. Choose a photo with open eyes, facing the camera.</string>
+    <string name="transfer_target_hint">Base of the result. Everything except the eye regions stays unchanged.</string>
+    <string name="transfer_card_options">PROCESSING OPTIONS</string>
+    <string name="transfer_strength">Transfer strength: %1$d%%</string>
+    <string name="transfer_match_color">Match colour and lighting</string>
+    <string name="transfer_match_texture">Match sharpness and grain</string>
+    <string name="transfer_card_process">PROCESSING</string>
+    <string name="transfer_btn_process">Transfer eyes</string>
+    <string name="transfer_btn_reprocess">Process again</string>
+    <string name="transfer_btn_cancel">Cancel</string>
+    <string name="transfer_need_both_hint">Select both a Reference Photo and a Target Photo to start.</string>
+    <string name="transfer_card_result">RESULT</string>
+    <string name="transfer_result_empty">The processed photo will appear here.</string>
+    <string name="transfer_result_description">Processed photo</string>
+    <string name="transfer_result_outdated">Options changed since this result was made. Process again to apply them.</string>
+    <string name="transfer_btn_show_result">Show result only (zoom)</string>
+    <string name="transfer_btn_show_compare">Compare before / after</string>
+    <string name="transfer_btn_save">Save to gallery</string>
+    <string name="transfer_btn_saving">Saving…</string>
+    <string name="transfer_saved">Saved to the gallery (Pictures/%1$s).</string>
+    <string name="transfer_label_before">BEFORE</string>
+    <string name="transfer_label_after">AFTER</string>
+    <string name="transfer_compare_description">Before and after comparison, divider at %1$d percent</string>
+    <string name="transfer_info_output">Output size</string>
+    <string name="transfer_info_alignment">Face alignment</string>
+    <string name="transfer_info_alignment_value">tilt %1$s°, scale %2$s</string>
+    <string name="transfer_info_eye_value">%1$s · scale %2$s · rotation %3$s° · %4$d px · %5$s</string>
+    <string name="transfer_model_tps">spline warp</string>
+    <string name="transfer_model_smoothed">smoothed spline</string>
+    <string name="transfer_model_affine">affine warp</string>
+    <string name="transfer_texture_none">texture kept</string>
+    <string name="transfer_texture_softened">softened</string>
+    <string name="transfer_texture_grain">grain added</string>
+    <string name="transfer_originals_note">The original Reference and Target photos are kept unchanged; the result is stored separately.</string>
+    <string name="transfer_stage_checking">Checking the photos…</string>
+    <string name="transfer_stage_detect_reference">Detecting the face on the Reference Photo…</string>
+    <string name="transfer_stage_detect_target">Detecting the face on the Target Photo…</string>
+    <string name="transfer_stage_aligning">Aligning the eyes…</string>
+    <string name="transfer_stage_rendering">Warping and blending the eyes…</string>
+    <string name="transfer_stage_saving">Saving the result…</string>
+    <string name="transfer_err_need_both">Select both photos first.</string>
+    <string name="transfer_err_detect_reference">Reference Photo: %1$s</string>
+    <string name="transfer_err_detect_target">Target Photo: %1$s</string>
+    <string name="transfer_err_unreadable_reference">The Reference Photo could not be read. Select it again.</string>
+    <string name="transfer_err_unreadable_target">The Target Photo could not be read. Select it again.</string>
+    <string name="transfer_err_same_photo">Reference and Target are the same photo. Choose two different photos.</string>
+    <string name="transfer_err_reference_closed">The eyes on the Reference Photo are (nearly) closed. Choose a photo with open eyes.</string>
+    <string name="transfer_err_target_closed">The eyes on the Target Photo are (nearly) closed. The transfer needs open eyes.</string>
+    <string name="transfer_err_reference_small">The face on the Reference Photo is too small. Use a closer or larger photo.</string>
+    <string name="transfer_err_target_small">The face on the Target Photo is too small. Use a closer or larger photo.</string>
+    <string name="transfer_err_reference_turned">The head on the Reference Photo is turned too far to the side.</string>
+    <string name="transfer_err_target_turned">The head on the Target Photo is turned too far to the side.</string>
+    <string name="transfer_err_inconsistent">The detected eye landmarks are inconsistent, so the result would be wrong. Try other photos.</string>
+    <string name="transfer_err_cut_off">Part of a Reference eye is outside the photo.</string>
+    <string name="transfer_err_warp">The eyes could not be aligned without distortion. Try photos with a more similar pose.</string>
+    <string name="transfer_err_save">The result could not be saved. Check free storage and try again.</string>
+    <string name="transfer_err_gallery">Saving to the gallery failed. The result is still available in the app.</string>
+    <string name="transfer_err_gallery_permission">Storage permission is needed to save to the gallery on this Android version.</string>
+    <string name="transfer_err_unexpected">Processing failed unexpectedly. Try again.</string>
+</resources>
