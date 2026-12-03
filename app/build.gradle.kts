@@ -16,6 +16,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Phones only (ARM). Drops the ~21 MB x86 MediaPipe library that only emulators need.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     buildTypes {
@@ -30,7 +32,11 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // Compress native libraries inside the APK (smaller download; extracted on install).
+        jniLibs.useLegacyPackaging = true
+    }
     // The MediaPipe model is read straight from the APK, so it must be stored uncompressed.
     androidResources { noCompress += "task" }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/models"))
