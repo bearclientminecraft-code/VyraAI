@@ -1,5 +1,9 @@
 package com.vyra.eyetransfer.data.transfer
 
+import com.vyra.eyetransfer.domain.appearance.AppearanceSettings
+import com.vyra.eyetransfer.domain.appearance.FaceAppearanceRenderer
+import com.vyra.eyetransfer.domain.appearance.ReferenceAppearance
+
 import android.content.Context
 import android.graphics.Bitmap
 import com.vyra.eyetransfer.core.geometry.Coordinates
@@ -58,8 +62,10 @@ data class ReshapeSettings(
     val mode: TransferMode = TransferMode.SHAPE,
     val gaze: GazeMode = GazeMode.CENTER,
     val adjustments: EyeAdjustments = EyeAdjustments(),
-    /** Only used in SHAPE_AND_APPEARANCE mode. */
-    val appearance: TransferParams = TransferParams()
+    /** Legacy patch parameters (kept for the eye analysis screen). */
+    val appearance: TransferParams = TransferParams(),
+    /** Full eye + eyebrow appearance transfer (SHAPE_AND_APPEARANCE mode). */
+    val appearanceSettings: AppearanceSettings = AppearanceSettings()
 )
 
 sealed interface TransferError {
@@ -211,6 +217,9 @@ class PhotoEyeTransferProcessor(
             val composed = EyeShapeComposer.compose(
                 tgtGeom, tgtF.headPose, refFull, refF.headPose, settings.adjustments, settings.gaze
             ) ?: return reject(TransferFailure.INCONSISTENT_LANDMARKS)
+            if (settings.mode == TransferMode.SHAPE_AND_APPEARANCE) {
+                return renderAppearance(reference, refF, tgtF, tgtBitmap, tgtGeom, composed, settings, quality, onStage)
+            }
             val sides = listOf(EyeSide.RIGHT, EyeSide.LEFT)
             val splitX = (tgtGeom.leftEye.innerCorner.x + tgtGeom.rightEye.innerCorner.x) / 2
 
@@ -290,6 +299,71 @@ class PhotoEyeTransferProcessor(
         } finally {
             tgtBitmap.recycle()
         }
+    }
+
+    /**
+     * Full appearance transfer: the Reference eyes (lids, lashes, sclera, iris) and brows are
+     * rebuilt on the Target by the anatomical engine; the Target brows are removed and the skin
+     * under them is inpainted. Pose, light and skin texture stay the Target's.
+     */
+    private suspend fun renderAppearance(
+        reference: SourceImage,
+        refF: FaceFeatures,
+        tgtF: FaceFeatures,
+        tgtBitmap: Bitmap,
+        tgtGeom: FaceGeometryPx,
+        composed: ComposedFace,
+        settings: ReshapeSettings,
+        quality: RenderQuality,
+        onStage: (TransferStage) -> Unit
+    ): TransferOutcome {
+        val w = tgtBitmap.width
+        val h = tgtBitmap.height
+        val refFull = FaceGeometryPx.from(refF, reference.width, reference.height)
+        val targetEyeOut = minOf(tgtGeom.leftEye.width, tgtGeom.rightEye.width)
+        val refSample = ReferenceScale.sampleSize(minOf(refFull.leftEye.width, refFull.rightEye.width), targetEyeOut)
+        val refBitmap = try {
+            ProcessingImageLoader.load(reference, ReferenceScale.maxLongSideFor(reference.width, reference.height, refSample)).bitmap
+        } catch (e: InvalidImageException) {
+            return TransferOutcome.Failure(TransferError.Unreadable(PhotoRole.REFERENCE))
+        }
+        val refAppearance = try {
+            if (!Coordinates.aspectMatches(refBitmap.width, refBitmap.height, reference.width, reference.height)) {
+                return TransferOutcome.Failure(TransferError.Detection(PhotoRole.REFERENCE, AnalysisFailure.ORIENTATION_MISMATCH))
+            }
+            val refGeom = FaceGeometryPx.from(refF, refBitmap.width, refBitmap.height)
+            ReferenceAppearance.build(BitmapSurface(refBitmap), refGeom, refF.headPose)
+        } finally {
+            refBitmap.recycle()
+        } ?: return reject(TransferFailure.INCONSISTENT_LANDMARKS)
+        coroutineContext.ensureActive()
+
+        onStage(TransferStage.RENDERING)
+        val before = scaledPreview(tgtBitmap)
+        val renderer = FaceAppearanceRenderer(refAppearance)
+        val eyes = mapOf(EyeSide.LEFT to composed.left.geometry, EyeSide.RIGHT to composed.right.geometry)
+        val weights = mapOf(EyeSide.LEFT to 1.0, EyeSide.RIGHT to 1.0)
+        renderer.render(BitmapSurface(tgtBitmap), tgtGeom, tgtF.headPose, eyes, weights, settings.appearanceSettings)
+        val after = scaledPreview(tgtBitmap)
+
+        onStage(TransferStage.SAVING)
+        val file = try {
+            withContext(Dispatchers.IO) {
+                store.save { out ->
+                    if (!tgtBitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)) throw IOException("JPEG encoding failed")
+                }
+            }
+        } catch (e: IOException) {
+            before.recycle(); after.recycle()
+            return TransferOutcome.Failure(TransferError.SaveFailed)
+        }
+        val finalGeom = composed.geometry(w, h)
+        return TransferOutcome.Success(
+            TransferOutput(
+                file, w, h, quality, before, after, emptyList(), composed, finalGeom,
+                EyeAnalyzer.analyze(finalGeom, tgtF.headPose), null, null
+            )
+        )
     }
 
     private fun overlap(a: PixelRect, b: PixelRect) = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
