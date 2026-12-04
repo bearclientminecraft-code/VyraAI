@@ -2,6 +2,10 @@ package com.vyra.eyetransfer.domain.videotransfer
 
 import com.vyra.eyetransfer.domain.analysis.EyeSide
 import com.vyra.eyetransfer.domain.analysis.HeadPose
+import com.vyra.eyetransfer.domain.appearance.AppearanceSettings
+import com.vyra.eyetransfer.domain.appearance.FaceAppearanceRenderer
+import com.vyra.eyetransfer.domain.appearance.IntArraySurface
+import com.vyra.eyetransfer.domain.appearance.ReferenceAppearance
 import com.vyra.eyetransfer.domain.eyeshape.EyeAdjustments
 import com.vyra.eyetransfer.domain.eyeshape.EyeReshapePlanner
 import com.vyra.eyetransfer.domain.eyeshape.EyeShapeComposer
@@ -60,17 +64,31 @@ data class FrameReport(val left: EyeFrameReport, val right: EyeFrameReport) {
  * - temporal weights: every eye fades in/out with limited speed.
  * Only SHAPE mode is used for video: pasting Reference texture would show an open eye on every frame.
  */
-class VideoFrameProcessor(private val reference: ReferenceEyeProfile, private val settings: VideoShapeSettings) {
+class VideoFrameProcessor(
+    private val reference: ReferenceEyeProfile,
+    private val settings: VideoShapeSettings,
+    /** When set, the full eye + eyebrow appearance of the Reference is transferred (not only the shape). */
+    appearance: ReferenceAppearance? = null,
+    private val appearanceSettings: AppearanceSettings = AppearanceSettings()
+) {
     private val ramps = mapOf(EyeSide.LEFT to WeightRamp(), EyeSide.RIGHT to WeightRamp())
+    private val renderer: FaceAppearanceRenderer? = appearance?.let { FaceAppearanceRenderer(it) }
+    private var lastStatus: TrackStatus? = null
 
     fun process(argb: IntArray, w: Int, h: Int, track: FaceTrackState, occlusion: OcclusionMask?): FrameReport {
         val f = track.features
         if (f == null || track.status == TrackStatus.SEARCHING || track.status == TrackStatus.LOST) {
+            // Tracking lost: temporal state (colour field, brow margin) must not leak into the next face.
+            renderer?.reset()
+            lastStatus = track.status
             return FrameReport(skip(EyeSide.LEFT, track.timeUs), skip(EyeSide.RIGHT, track.timeUs))
         }
+        lastStatus = track.status
         val tgt = FaceGeometryPx.from(f, w, h)
         val splitX = (tgt.leftEye.innerCorner.x + tgt.rightEye.innerCorner.x) / 2
         val finals = HashMap<EyeSide, Pair<EyeGeometryPx, Double>>()
+        val composedEyes = HashMap<EyeSide, EyeGeometryPx>()
+        val weights = HashMap<EyeSide, Double>()
         val reports = HashMap<EyeSide, EyeFrameReport>()
         for (side in listOf(EyeSide.RIGHT, EyeSide.LEFT)) {
             val es = track.eye(side)
@@ -82,7 +100,19 @@ class VideoFrameProcessor(private val reference: ReferenceEyeProfile, private va
             val composed = if (es != null && weight > MIN_WEIGHT) composeEye(side, tgt, track.pose, es) else null
             if (composed == null) { reports[side] = EyeFrameReport(side, weight, cov, 0, false); continue }
             finals[side] = Pair(lerpEye(original, composed, weight), cov)
+            composedEyes[side] = composed
+            weights[side] = weight
             reports[side] = EyeFrameReport(side, weight, cov, 0, true)
+        }
+        if (renderer != null) {
+            // Appearance path: lids/lashes/sclera/iris and brows of the Reference. Blink comes from the
+            // composed (closed by the Target's openness) lids, rotation from the per-eye weight,
+            // occlusion is applied per pixel inside the renderer.
+            val occ: ((Double, Double) -> Double)? = occlusion?.let { m -> { x: Double, y: Double -> m.at(x, y) } }
+            renderer.render(
+                IntArraySurface(argb, w, h), tgt, track.pose, composedEyes, weights, appearanceSettings, occ, TEMPORAL, MIN_COS
+            )
+            return FrameReport(reports.getValue(EyeSide.LEFT), reports.getValue(EyeSide.RIGHT))
         }
         // Plan every eye and read every source region before anything is written.
         val plans = ArrayList<EyeWarpPlan>(2)
@@ -137,6 +167,8 @@ class VideoFrameProcessor(private val reference: ReferenceEyeProfile, private va
 
     companion object {
         const val MIN_WEIGHT = 0.01
+        /** Share of the previous frame kept in the appearance colour field / brow margin (temporal stability). */
+        const val TEMPORAL = 0.6
         const val MAX_OPENNESS = 1.15
         const val MIN_COS = 0.10
         const val MAX_IRIS_X = 0.30

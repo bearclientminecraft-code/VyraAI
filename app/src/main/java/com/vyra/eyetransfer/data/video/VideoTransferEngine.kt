@@ -19,6 +19,8 @@ import com.vyra.eyetransfer.domain.analysis.AnalysisResult
 import com.vyra.eyetransfer.domain.analysis.EyeSide
 import com.vyra.eyetransfer.domain.analysis.FaceFeatureExtractor
 import com.vyra.eyetransfer.domain.analysis.PointF2
+import com.vyra.eyetransfer.domain.appearance.AppearanceSettings
+import com.vyra.eyetransfer.domain.appearance.ReferenceAppearance
 import com.vyra.eyetransfer.domain.videorender.RenderOutcome
 import com.vyra.eyetransfer.domain.videorender.RenderProgress
 import com.vyra.eyetransfer.domain.videorender.VideoRenderPipeline
@@ -46,7 +48,10 @@ data class VideoRenderConfig(
     val tracking: TrackingQuality,
     val occlusion: Boolean,
     /** 0..1 */
-    val smoothing: Double
+    val smoothing: Double,
+    /** Reference eye + eyebrow appearance (built once from the Reference photo); null = shape only. */
+    val appearance: ReferenceAppearance? = null,
+    val appearanceSettings: AppearanceSettings = AppearanceSettings()
 )
 
 sealed interface VideoRenderResult {
@@ -126,7 +131,7 @@ class VideoTransferEngine(private val context: Context) {
                 val landmarks = try { MediaPipeVideoLandmarks(context, config.tracking) } catch (e: Throwable) { source.close(); output.abort(); throw e }
                 VideoRenderPipeline(
                     source, landmarks, occlusion, output,
-                    VideoFrameProcessor(reference, config.shape),
+                    VideoFrameProcessor(reference, config.shape, config.appearance, config.appearanceSettings),
                     TrackerConfig(smoothing = config.smoothing), isCancelled, onProgress
                 ).run()
             } catch (e: UnsupportedAudioException) {

@@ -5,7 +5,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.vyra.eyetransfer.core.imageprocessing.ProcessingImageLoader
 import com.vyra.eyetransfer.data.analysis.MediaPipeFaceAnalyzer
+import com.vyra.eyetransfer.data.transfer.BitmapSurface
+import com.vyra.eyetransfer.domain.appearance.AppearanceSettings
+import com.vyra.eyetransfer.domain.appearance.ReferenceAppearance
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.vyra.eyetransfer.data.video.ProcessingQuality
 import com.vyra.eyetransfer.data.video.TrackingQuality
 import com.vyra.eyetransfer.data.video.VideoRenderConfig
@@ -30,6 +36,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 
+/** Long side of the Reference photo used to build its eye + eyebrow appearance for video. */
+private const val REFERENCE_MAX_SIDE = 2048
+
 enum class VideoPhase { READY, ANALYZING, TRACKING, PROCESSING, RENDERING, COMPLETED, FAILED, CANCELLED }
 
 /** Video-only settings; the shape settings come from Photo Eye Transfer (shared view model). */
@@ -37,7 +46,9 @@ data class VideoOptions(
     val exportQuality: ProcessingQuality = ProcessingQuality.HIGH,
     val tracking: TrackingQuality = TrackingQuality.BALANCED,
     val occlusion: Boolean = true,
-    val smoothing: Float = 0.6f
+    val smoothing: Float = 0.6f,
+    /** Full eye + eyebrow appearance of the Reference (false = only the eye shape, as before). */
+    val appearance: Boolean = true
 )
 
 data class RenderedVideo(val file: File, val width: Int, val height: Int, val stats: VideoRenderStats, val shape: VideoShapeSettings, val options: VideoOptions, val occlusionUsed: Boolean, val downscaled: Boolean)
@@ -75,6 +86,18 @@ class VideoTransferViewModel(app: Application) : AndroidViewModel(app) {
     private var job: Job? = null
     @Volatile private var cancelRequested = false
     private var profile: ReferenceEyeProfile? = null
+    private var appearance: ReferenceAppearance? = null
+    /** Element toggles and per-eye / brow adjustments for the appearance transfer. */
+    var appearanceSettings: AppearanceSettings = AppearanceSettings()
+
+    private suspend fun buildAppearance(reference: SourceImage, features: FaceFeatures): ReferenceAppearance? = runCatching {
+        val bm = ProcessingImageLoader.load(reference, REFERENCE_MAX_SIDE).bitmap
+        try {
+            ReferenceAppearance.build(BitmapSurface(bm), FaceGeometryPx.from(features, bm.width, bm.height), features.headPose)
+        } finally {
+            bm.recycle()
+        }
+    }.getOrNull()
     private var referenceKey: String? = null
     private var videoKey: String? = null
 
@@ -102,6 +125,8 @@ class VideoTransferViewModel(app: Application) : AndroidViewModel(app) {
                         return@launch
                     }
                     profile = ReferenceEyeProfile(FaceGeometryPx.from(features, reference.width, reference.height), features.headPose)
+                    // Reference eye + eyebrow appearance, prepared once for every video frame.
+                    appearance = withContext(Dispatchers.Default) { buildAppearance(reference, features) }
                     _state.update { it.copy(reference = EyeAnalyzer.analyze(features)) }
                 }
                 val s = engine.checkSuitability(video.filePath) { k, n -> _state.update { it.copy(progress = k.toFloat() / n) } }
@@ -136,7 +161,9 @@ class VideoTransferViewModel(app: Application) : AndroidViewModel(app) {
         val config = VideoRenderConfig(
             shape, if (preview) ProcessingQuality.PREVIEW else options.exportQuality,
             if (preview) minOf(options.tracking, TrackingQuality.BALANCED) else options.tracking,
-            options.occlusion, options.smoothing.toDouble()
+            options.occlusion, options.smoothing.toDouble(),
+            if (options.appearance) appearance else null,
+            appearanceSettings
         )
         job = viewModelScope.launch {
             val task = if (preview) VideoTransferUiState.Task.PREVIEW else VideoTransferUiState.Task.EXPORT
