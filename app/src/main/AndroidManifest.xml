@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only for the one-time download of the hand/occlusion models (Video Eye Transfer). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Only Android 8-9 need this to save results to the gallery; Android 10+ uses MediaStore without permission. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"

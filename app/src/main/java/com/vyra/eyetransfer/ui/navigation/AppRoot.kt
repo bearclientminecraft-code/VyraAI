@@ -45,7 +45,7 @@ import com.vyra.eyetransfer.ui.screens.HomeScreen
 import com.vyra.eyetransfer.ui.screens.SettingsScreen
 import com.vyra.eyetransfer.ui.theme.VyraColors
 
-enum class Tab { HOME, TRANSFER, ANALYSIS, SETTINGS }
+enum class Tab { HOME, TRANSFER, VIDEO, ANALYSIS, SETTINGS }
 
 /**
  * Three tabs with a bottom bar: Home, Photo Eye Transfer, Settings.
@@ -63,6 +63,7 @@ fun AppRoot(
     val configsScroll = rememberScrollState()
     val transferScroll = rememberScrollState()
     val analysisScroll = rememberScrollState()
+    val videoScroll = rememberScrollState()
     var showConfigurations by rememberSaveable { mutableStateOf(false) }
     val app = LocalContext.current.applicationContext as Application
     val configurations: ConfigurationsViewModel = viewModel(
@@ -93,6 +94,7 @@ fun AppRoot(
                     HomeScreen(homeScroll, configurations, { showConfigurations = true }, { showMaskEditor = true })
                 }
                 Tab.TRANSFER -> PhotoTransferScreen(transferScroll, onOpenAnalysis = { tab = Tab.ANALYSIS })
+                Tab.VIDEO -> com.vyra.eyetransfer.ui.videotransfer.VideoTransferScreen(videoScroll)
                 Tab.ANALYSIS -> EyeAnalysisScreen(analysisScroll)
                 Tab.SETTINGS -> SettingsScreen(
                     selected = language,
@@ -124,6 +126,13 @@ fun AppRoot(
                 onClick = { tab = Tab.TRANSFER },
                 icon = { TransferIcon(if (tab == Tab.TRANSFER) VyraColors.AccentText else VyraColors.TextMuted) },
                 label = { Text(stringResource(R.string.nav_transfer)) },
+                colors = colors
+            )
+            NavigationBarItem(
+                selected = tab == Tab.VIDEO,
+                onClick = { tab = Tab.VIDEO },
+                icon = { com.vyra.eyetransfer.ui.components.VideoIcon(if (tab == Tab.VIDEO) VyraColors.AccentText else VyraColors.TextMuted) },
+                label = { Text(stringResource(R.string.nav_video)) },
                 colors = colors
             )
             NavigationBarItem(

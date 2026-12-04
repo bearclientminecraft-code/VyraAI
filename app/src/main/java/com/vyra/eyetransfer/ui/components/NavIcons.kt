@@ -86,3 +86,15 @@ fun AnalysisIcon(color: Color, modifier: Modifier = Modifier) {
         drawLine(color, Offset(2f * u, 15f * u), Offset(22f * u, 9f * u), strokeWidth = 1.2f * u, cap = StrokeCap.Round)
     }
 }
+
+@Composable
+fun VideoIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(24.dp)) {
+        val u = size.minDimension / 24f
+        val stroke = Stroke(width = 1.8f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawRoundRect(color, topLeft = Offset(2f * u, 6f * u), size = androidx.compose.ui.geometry.Size(14f * u, 12f * u),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f * u), style = stroke)
+        val tri = Path().apply { moveTo(16f * u, 10f * u); lineTo(22f * u, 7f * u); lineTo(22f * u, 17f * u); lineTo(16f * u, 14f * u); close() }
+        drawPath(tri, color, style = stroke)
+    }
+}
