@@ -48,9 +48,13 @@ class FaceFrame(
 
     companion object {
         /** Foreshortening corrections are limited to 45 degrees; beyond that the photo is rejected anyway. */
-        private const val MIN_COS = 0.7071
+        const val MIN_COS = 0.7071
 
-        fun of(face: FaceGeometryPx, pose: HeadPose? = null): FaceFrame? {
+        /**
+         * [minCos]: smallest accepted cosine of yaw/pitch. Photos keep the 45 degree limit; video passes
+         * a much smaller value so that strongly turned heads are corrected instead of under-corrected.
+         */
+        fun of(face: FaceGeometryPx, pose: HeadPose? = null, minCos: Double = MIN_COS): FaceFrame? {
             val ri = face.rightEye.innerCorner
             val li = face.leftEye.innerCorner
             val d = li - ri
@@ -67,8 +71,8 @@ class FaceFrame(
                 Vec2(0.0, -1.0)
             }
             if (up.dot(upRef) < 0.0) up = up * -1.0
-            val yawCos = pose?.let { max(MIN_COS, cos(Math.toRadians(it.yawDeg))) } ?: 1.0
-            val pitchCos = pose?.let { max(MIN_COS, cos(Math.toRadians(it.pitchDeg))) } ?: 1.0
+            val yawCos = pose?.let { max(minCos, cos(Math.toRadians(it.yawDeg))) } ?: 1.0
+            val pitchCos = pose?.let { max(minCos, cos(Math.toRadians(it.pitchDeg))) } ?: 1.0
             return FaceFrame((ri + li) * 0.5, x, up, yawCos, pitchCos)
         }
 

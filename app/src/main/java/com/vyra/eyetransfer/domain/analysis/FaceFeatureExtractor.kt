@@ -84,9 +84,10 @@ object FaceFeatureExtractor {
         val dy = (l.y - r.y) * h
         val dz = (z[LEFT_CHEEK] - z[RIGHT_CHEEK]) * w
         val horiz = Math.hypot(dx, dy)
-        if (horiz < 1e-6) return null
+        // Exact profile: the cheeks project onto one point; yaw is +-90 by the depth difference.
+        if (horiz < 1e-6 && kotlin.math.abs(dz) < 1e-6) return null
         val yaw = Math.toDegrees(Math.atan2(dz, horiz))
-        val roll = Math.toDegrees(Math.atan2(dy, dx))
+        val roll = if (horiz < 1e-6) 0.0 else Math.toDegrees(Math.atan2(dy, dx))
         val t = face[FOREHEAD]; val c = face[CHIN]
         val vy = Math.hypot((c.x - t.x) * w, (c.y - t.y) * h)
         val vz = (z[FOREHEAD] - z[CHIN]) * w

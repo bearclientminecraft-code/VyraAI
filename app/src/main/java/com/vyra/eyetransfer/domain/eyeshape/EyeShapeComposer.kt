@@ -82,9 +82,11 @@ object EyeShapeComposer {
         reference: FaceGeometryPx,
         referencePose: HeadPose?,
         adj: EyeAdjustments,
-        gaze: GazeMode
+        gaze: GazeMode,
+        /** See [FaceFrame.of]; the Target frame only (the Reference photo is always near-frontal). */
+        targetMinCos: Double = FaceFrame.MIN_COS
     ): ComposedFace? {
-        val tf = FaceFrame.of(target, targetPose) ?: return null
+        val tf = FaceFrame.of(target, targetPose, targetMinCos) ?: return null
         val rf = FaceFrame.of(reference, referencePose) ?: return null
         val sides = listOf(EyeSide.LEFT, EyeSide.RIGHT)
         val t = sides.associateWith { EyeShape.of(target.eye(it), tf) ?: return null }
